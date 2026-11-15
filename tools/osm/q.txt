@@ -1,0 +1,5 @@
+[out:json][timeout:90];
+(nwr["shop"="supermarket"](10.35,106.35,11.17,107.03);
+ nwr["shop"="mall"](10.35,106.35,11.17,107.03);
+ nwr["amenity"="hospital"](10.35,106.35,11.17,107.03););
+out center tags;

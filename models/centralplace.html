@@ -11,37 +11,37 @@
 <style>
 :root{color-scheme:light}
 body{margin:0}
-/* Layout: 左邊大地圖（大屏投影看得清楚）＋右側說明／操作欄；講解模式底部有步驟列。配色：都市夜景紫（人文主題色）為主色，三種商品用綠、橘、紅。 */
+/* Layout: 左邊大地圖（大屏投影看得清楚）＋右側說明／操作欄；講解模式底部有步驟列。配色：老地圖暖色（米色紙底、棕色人口密度），三種商品用藍綠、靛藍、磚紅。 */
 :root{
-  --bg:#EDEFF3; --panel:#FFFFFF; --ink:#1A2130; --muted:#586274; --line:#CBD1DB; --soft:#E3E6ED;
-  --accent:#6B4E8C; --accent-fg:#FFFFFF;
-  --plain:#F5F1E6; --plain-dot:#A99C7A;
-  --k1:#F7F7F7; --k2:#DCDCDC; --k3:#BDBDBD; --k4:#969696; --k5:#636363; --d1:#FFFFD4; --d2:#FED98E; --d3:#FE9929; --d4:#D95F0E; --d5:#993404; --nodata:#DDE1E8;
-  --g-sm:#009E73; --g-hm:#0072B2; --g-med:#D55E00;
-  --t1:#E69F00; --t2:#56B4E9; --t3:#009E73; --t4:#0072B2; --t5:#D55E00; --t6:#CC79A7;
-  --sea:#CFE3EE; --water:#9FC8E0; --land-out:#E8E8E3; --land:#F8F7F3; --border:#9AA1AD; --coast:#5E7F96;
-  --ok:#1E7F45; --bad:#C0392B; --river:#1F6FAE;
+  --bg:#F1EADB; --panel:#FFFDF7; --ink:#2B2118; --muted:#6B5D4D; --line:#D8CBB2; --soft:#EBE2CF;
+  --accent:#7A4B1E; --accent-fg:#FFFDF7;
+  --plain:#F7F0DC; --plain-dot:#B3A27C;
+  --k1:#F6F1E4; --k2:#E6DBC3; --k3:#CDBB9A; --k4:#A8926F; --k5:#7A654A; --d1:#FBF3D9; --d2:#F0D9A0; --d3:#DDB168; --d4:#BC8442; --d5:#8A5526; --nodata:#E5DCC8;
+  --g-sm:#2A7F7B; --g-hm:#34508C; --g-med:#B5452F;
+  --t1:#D98E04; --t2:#4FA3C7; --t3:#2A7F7B; --t4:#34508C; --t5:#B5452F; --t6:#A8537F;
+  --sea:#CFE0DC; --water:#A9CCCB; --land-out:#E9E2D0; --land:#FAF6EA; --border:#A8997F; --coast:#6C8B8A;
+  --ok:#2E7D4F; --bad:#A3271F; --river:#2F6F8F;
   --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
   --serif:"Noto Serif TC","PMingLiU","Songti TC",serif;
- --st-ok:var(--ok); --st-even:#A56A00; --st-bad:var(--bad);}
+ --st-ok:var(--ok); --st-even:#9A6200; --st-bad:var(--bad);}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#121620; --panel:#1B2130; --ink:#E6EAF2; --muted:#9DA7BA; --line:#323B4E; --soft:#252D3E;
-  --accent:#B399D6; --accent-fg:#16101F;
-  --plain:#2A2820; --plain-dot:#7D7357;
-  --k1:#2A2D33; --k2:#3A3E46; --k3:#50555F; --k4:#6E7480; --k5:#9AA0AB; --d1:#2E2618; --d2:#5A3E16; --d3:#94601C; --d4:#C9852E; --d5:#F2BD6A; --nodata:#2A3040;
-  --g-sm:#2FCB9E; --g-hm:#56B4E9; --g-med:#F28A3C;
-  --t1:#F0B13A; --t2:#7CC6F0; --t3:#2FCB9E; --t4:#4C9BE0; --t5:#F28A3C; --t6:#E096BF;
-  --sea:#13283A; --water:#2A5878; --land-out:#1B1F28; --land:#252B37; --border:#6B7487; --coast:#5B87A8; --t5:#F28A3C; --t6:#E096BF;
-  --sea:#13283A; --water:#2A5878; --land-out:#1B1F28; --land:#252B37; --border:#6B7487; --coast:#5B87A8;
+  --bg:#1A1612; --panel:#241F19; --ink:#EFE6D6; --muted:#B3A68F; --line:#3D352A; --soft:#2E2820;
+  --accent:#D9A46A; --accent-fg:#1F160C;
+  --plain:#2A251C; --plain-dot:#7D7052;
+  --k1:#2C2822; --k2:#3F382D; --k3:#5A4F3E; --k4:#7D6E55; --k5:#A8977A; --d1:#2E2618; --d2:#5A3E16; --d3:#94601C; --d4:#C9852E; --d5:#F2BD6A; --nodata:#332C22;
+  --g-sm:#4FC2B8; --g-hm:#7C9BE0; --g-med:#EE8468;
+  --t1:#F0B13A; --t2:#7CC6F0; --t3:#4FC2B8; --t4:#7C9BE0; --t5:#EE8468; --t6:#E096BF;
+  --sea:#15262B; --water:#2C5560; --land-out:#1F1C17; --land:#2A261F; --border:#7A6E5C; --coast:#5E8A8C;
   --ok:#5BCB8A; --bad:#F2766A; --river:#6CB8EA; color-scheme:dark; --st-even:#E8B341;}}
 :root[data-theme="dark"]{
-  --bg:#121620; --panel:#1B2130; --ink:#E6EAF2; --muted:#9DA7BA; --line:#323B4E; --soft:#252D3E;
-  --accent:#B399D6; --accent-fg:#16101F;
-  --plain:#2A2820; --plain-dot:#7D7357;
-  --k1:#2A2D33; --k2:#3A3E46; --k3:#50555F; --k4:#6E7480; --k5:#9AA0AB; --d1:#2E2618; --d2:#5A3E16; --d3:#94601C; --d4:#C9852E; --d5:#F2BD6A; --nodata:#2A3040;
-  --g-sm:#2FCB9E; --g-hm:#56B4E9; --g-med:#F28A3C;
-  --t1:#F0B13A; --t2:#7CC6F0; --t3:#2FCB9E; --t4:#4C9BE0;
-  --ok:#5BCB8A; --bad:#F2766A; --river:#6CB8EA; color-scheme:dark; --t5:#F28A3C; --t6:#E096BF; --sea:#13283A; --water:#2A5878; --land-out:#1B1F28; --land:#252B37; --border:#6B7487; --st-even:#E8B341;}
+  --bg:#1A1612; --panel:#241F19; --ink:#EFE6D6; --muted:#B3A68F; --line:#3D352A; --soft:#2E2820;
+  --accent:#D9A46A; --accent-fg:#1F160C;
+  --plain:#2A251C; --plain-dot:#7D7052;
+  --k1:#2C2822; --k2:#3F382D; --k3:#5A4F3E; --k4:#7D6E55; --k5:#A8977A; --d1:#2E2618; --d2:#5A3E16; --d3:#94601C; --d4:#C9852E; --d5:#F2BD6A; --nodata:#332C22;
+  --g-sm:#4FC2B8; --g-hm:#7C9BE0; --g-med:#EE8468;
+  --t1:#F0B13A; --t2:#7CC6F0; --t3:#4FC2B8; --t4:#7C9BE0; --t5:#EE8468; --t6:#E096BF;
+  --sea:#15262B; --water:#2C5560; --land-out:#1F1C17; --land:#2A261F; --border:#7A6E5C; --coast:#5E8A8C;
+  --ok:#5BCB8A; --bad:#F2766A; --river:#6CB8EA; color-scheme:dark; --st-even:#E8B341;}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 kbd{font-family:inherit;font-size:13px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel)}
@@ -51,7 +51,7 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
 h1,h2,h3,p{margin:0}
-.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-inline:clamp(16px,2vw,32px);padding-block:12px;max-width:1700px;margin-inline:auto}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding-inline:clamp(16px,2vw,32px);padding-block:8px;max-width:1700px;margin-inline:auto}
 
 /* top bar */
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
@@ -64,10 +64,10 @@ h1,h2,h3,p{margin:0}
 .modes button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
 
 /* stage */
-.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:clamp(12px,1.6vw,24px);min-height:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:clamp(12px,1.6vw,24px);min-height:0}
 .mapcol{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;min-height:0;min-width:0}
 .mapbox{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
-.mapin{position:relative;touch-action:none}
+.mapin{position:relative;touch-action:none;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
 .mapin canvas,.mapin svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mapin svg{overflow:hidden}
 .lyr{pointer-events:none}
@@ -99,7 +99,7 @@ h1,h2,h3,p{margin:0}
 .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.45;box-shadow:0 4px 14px rgb(0 0 0 / .15);white-space:nowrap;z-index:3}
 .tip b{font-size:15px}
 
-.side{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:14px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:11px}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--accent)}
 .side h2{font-family:var(--serif);font-weight:700;font-size:clamp(23px,2vw,30px);line-height:1.3;text-wrap:balance}
 .side p{max-width:34em}
@@ -107,10 +107,10 @@ h1,h2,h3,p{margin:0}
 .def{display:grid;gap:8px}
 .def div{border-left:4px solid var(--c,var(--accent));padding:2px 0 2px 12px}
 .def dt,.def strong{font-weight:700}
-.ctrl{display:grid;gap:10px}
-.ctrl label.lab{font-size:14px;color:var(--muted);font-weight:700;display:block;margin-bottom:4px}
+.ctrl{display:grid;gap:8px}
+.ctrl label.lab{font-size:14px;color:var(--muted);font-weight:700;display:block;margin-bottom:2px}
 .seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:var(--soft)}
-.seg button{border:0;background:transparent;padding:6px 13px;font-weight:500;font-size:15px}
+.seg button{border:0;background:transparent;padding:6px 9px;font-weight:500;font-size:15px}
 .seg button+button{border-left:1.5px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel);font-weight:700}
 .seg button .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
@@ -121,11 +121,6 @@ h1,h2,h3,p{margin:0}
 .verdict.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 .verdict.even{background:color-mix(in srgb,var(--st-even) 16%,transparent);color:var(--st-even)}
 .verdict .vi{font-size:22px;line-height:1}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.trio figure{margin:0;border:2px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;opacity:.55}
-.trio figure.on{border-color:var(--c);opacity:1;background:color-mix(in srgb,var(--c) 10%,transparent)}
-.trio svg{width:100%;max-width:90px;display:block;margin:0 auto}
-.trio figcaption{font-weight:700;font-size:15px;color:var(--c)}
 .btn.small{padding:3px 12px;font-size:14px;margin-top:6px;border-width:1.5px}
 .ebars{display:grid;gap:8px}
 .ebar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5em;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
@@ -143,19 +138,27 @@ h1,h2,h3,p{margin:0}
 .btn:disabled{opacity:.35;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 table.tb{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
-.tb th,.tb td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tb th,.tb td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .tb thead th{font-size:13px;color:var(--muted);font-weight:700}
 .tb td.num,.tb th.num{text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--c);border-radius:999px;padding:4px 14px;background:transparent;font-weight:700;display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed="true"]{background:var(--c);color:#fff}
+.chip.sm{padding:2px 10px;font-size:15px;border-width:1.5px}
+.chips:has(.chip.sm){gap:6px}
+.qa{display:grid;gap:5px}
+.qa button{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--line);background:transparent;padding:2px 0 2px 12px;font-weight:700}
+.qa button::after{content:"　＋";color:var(--muted);font-weight:500}
+.qa button[aria-expanded="true"]{border-left-color:var(--accent);color:var(--accent)}
+.qa button[aria-expanded="true"]::after{content:"　－"}
+.qa p{font-size:16px;padding-left:16px;line-height:1.55}
 .mk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:700;flex:none}
 
 /* steps footer */
 .foot{display:flex;align-items:center;gap:12px}
-.foot .dots{display:flex;flex-wrap:wrap;gap:6px 8px;flex:1;min-width:0;justify-content:center}
+.foot .dots{display:flex;flex-wrap:nowrap;gap:6px;flex:1;min-width:0;justify-content:center}
 .foot .btn{white-space:nowrap}
-.foot .dots button{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 14px;font-size:14px}
+.foot .dots button{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 11px;font-size:13.5px;white-space:nowrap}
 .foot .dots button[aria-current="step"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .foot .hint{font-size:13px;color:var(--muted)}
 
@@ -196,6 +199,10 @@ ol.qs{margin:0;padding-left:1.3em;display:grid;gap:6px}
   .bins{grid-template-columns:minmax(0,1fr)}
   .foot .dots .t{display:none}
 }
+@media (max-width:1500px){.foot .hint{display:none}}
+@media (max-width:1180px){.foot .dots{flex-wrap:wrap}}
+/* 從網站首頁開啟時上方多一條網站列，1366×768 只剩約 720 高：把間距收緊，右欄才放得下 */
+@media (min-width:1000px) and (max-height:740px){.app{gap:6px;padding-block:6px}.side{gap:8px;padding:10px 18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -221,6 +228,7 @@ ol.qs{margin:0;padding-left:1.3em;display:grid;gap:6px}
         <div class="mapin" id="mapin">
           <svg id="base" class="lyr" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
           <canvas id="cv"></canvas>
+          <canvas id="fx" class="lyr"></canvas>
           <svg id="top" class="lyr" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
           <svg id="ov" xmlns="http://www.w3.org/2000/svg" aria-label="地圖"></svg>
           <div class="tip" id="tip" hidden></div>
@@ -430,7 +438,7 @@ const TEAMS=[{name:'橘隊',c:'--t1'},{name:'天藍隊',c:'--t2'},{name:'綠隊'
 const mapbox=$('mapbox'), mapin=$('mapin'), cv=$('cv'), ctx=cv.getContext('2d'), ov=$('ov'), tip=$('tip');
 const baseSvg=$('base'), topSvg=$('top');
 const FULL={x:0,y:0,w:G.w,h:G.h};
-const M={s0:6, s:6, V:{...FULL}, dens:true};
+const M={s0:6, s:6, V:{...FULL}, dens:true, fw:G.w*6, fh:G.h*6, fill:false};
 const raster=document.createElement('canvas'), rctx=raster.getContext('2d');
 const cityPath=new Path2D(BASE.city);
 function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
@@ -463,9 +471,14 @@ function riverHL(on){
 
 function fit(){
   const r=mapbox.getBoundingClientRect(); if(!r.width||!r.height) return;
-  const s0=Math.min(r.width/G.w,r.height/G.h); if(!(s0>0)) return;
-  M.s0=s0; mapin.style.width=(G.w*s0)+'px'; mapin.style.height=(G.h*s0)+'px';
-  const dpr=window.devicePixelRatio||1; cv.width=Math.round(G.w*s0*dpr); cv.height=Math.round(G.h*s0*dpr);
+  // 均質平原（步驟 1、4、5）沒有固定範圍，畫面填滿整個地圖欄；其他維持胡志明市地圖的長寬比
+  const fill=wantFill(); let W,H;
+  if(fill){W=r.width;H=r.height;} else {const sc=Math.min(r.width/G.w,r.height/G.h); W=G.w*sc; H=G.h*sc;}
+  if(!(W>0&&H>0)) return;
+  M.fw=W; M.fh=H; M.fill=fill; M.s0=W/G.w;
+  mapin.style.width=W+'px'; mapin.style.height=H+'px';
+  const dpr=window.devicePixelRatio||1; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); fxc.width=cv.width; fxc.height=cv.height;
+  if(kind()==='plain') M.V=plainView(st.step); else M.V.h=M.V.w*H/W;
   applyView(); render();
 }
 new ResizeObserver(()=>fit()).observe(mapbox);
@@ -477,7 +490,7 @@ function applyView(){
   const z=G.w/V.w; $('riv').setAttribute('stroke-width',Math.min(4,1.3*Math.sqrt(z))); $('can').setAttribute('stroke-width',Math.min(2.2,.7*Math.sqrt(z)));
 }
 function setView(x,y,w){
-  w=Math.max(G.w/14,Math.min(G.w,w)); const h=w*G.h/G.w, m=4;
+  w=Math.max(G.w/14,Math.min(G.w,w)); const h=w*M.fh/M.fw, m=4;
   x=Math.max(-m,Math.min(G.w-w+m,x)); y=Math.max(-m,Math.min(G.h-h+m,y));
   if(w>=G.w){x=0;y=0;}
   M.V={x,y,w,h}; applyView(); queueRender();
@@ -486,9 +499,47 @@ function zoomAt(px,py,f){const V=M.V, nw=V.w*f; setView(px-(px-V.x)*nw/V.w, py-(
 let rq=0; function queueRender(){ if(!rq) rq=requestAnimationFrame(()=>{rq=0;render();}); }
 const px=n=>n/M.s;   // 螢幕 px 換成地圖 km
 
+/* ---------- 顧客動畫：小點從住處走向最近的店（畫在獨立的 fx 圖層） ---------- */
+const fxc=$('fx'), fctx=fxc.getContext('2d');
+const FX={src:null,key:'',next:null,nkey:'',ps:[],raf:0,last:0,max:70};
+function fxWant(key,src,max){FX.next=src; FX.nkey=key; FX.nmax=max||70;}
+function fxApply(){
+  if(FX.nkey!==FX.key){FX.ps.length=0; FX.key=FX.nkey;}
+  FX.src=reduceMotion()?null:FX.next; FX.max=FX.nmax||70;
+  if(FX.src){ if(!FX.raf){FX.last=0; FX.raf=requestAnimationFrame(fxTick);} }
+  else { cancelAnimationFrame(FX.raf); FX.raf=0; FX.ps.length=0; fctx.setTransform(1,0,0,1,0,0); fctx.clearRect(0,0,fxc.width,fxc.height); }
+}
+function fxTick(now){
+  FX.raf=0; if(!FX.src) return;
+  const dt=FX.last?Math.min(.05,(now-FX.last)/1000):0; FX.last=now;
+  const dpr=window.devicePixelRatio||1, V=M.V, k=M.s*dpr;
+  for(let t=0,add=0;t<10&&add<2&&FX.ps.length<FX.max;t++){const q=FX.src(); if(!q) continue;
+    const dpx=Math.hypot(q.tx-q.x,q.ty-q.y)*M.s; if(dpx<6) continue;
+    q.t=0; q.T=Math.max(.9,Math.min(2.8,dpx/85)); FX.ps.push(q); add++;}
+  fctx.setTransform(1,0,0,1,0,0); fctx.clearRect(0,0,fxc.width,fxc.height);
+  fctx.setTransform(k,0,0,k,-V.x*k,-V.y*k);
+  const ink=tok('--ink'), r=2.7/M.s;
+  for(let i=FX.ps.length-1;i>=0;i--){const q=FX.ps[i]; q.t+=dt/q.T; if(q.t>=1){FX.ps.splice(i,1);continue;}
+    const e=q.t*q.t*(3-2*q.t), x=q.x+(q.tx-q.x)*e, y=q.y+(q.ty-q.y)*e, e0=Math.max(0,e-.07), x0=q.x+(q.tx-q.x)*e0, y0=q.y+(q.ty-q.y)*e0;
+    fctx.globalAlpha=Math.min(1,q.t*6,(1-q.t)*5)*.85;
+    fctx.strokeStyle=ink; fctx.lineWidth=r*.9; fctx.lineCap='round'; fctx.beginPath(); fctx.moveTo(x0,y0); fctx.lineTo(x,y); fctx.stroke();
+    fctx.fillStyle=ink; fctx.beginPath(); fctx.arc(x,y,r,0,7); fctx.fill();}
+  fctx.globalAlpha=1;
+  FX.raf=requestAnimationFrame(fxTick);
+}
+const MAXP=S.cells.reduce((m,c)=>Math.max(m,c.pReal),0);
+// 依人口抽一個住處，走向它所屬的店（owner：每格屬於哪家店）
+function fxOwner(stores,owner,pop){
+  return ()=>{const k=Math.floor(Math.random()*S.N), c=S.cells[k];
+    if(pop!=='uni'&&Math.random()>Math.sqrt(c.pReal/MAXP)) return null;
+    const o=owner[k]; if(o<0) return null; const sh=stores[o]; if(!sh||!sh.open) return null;
+    return {x:c.x+(Math.random()-.5)*CELL,y:c.y+(Math.random()-.5)*CELL,tx:sh.x,ty:sh.y};};
+}
+const storeKey=list=>list.map(s=>Math.round(s.x*4)+','+Math.round(s.y*4)+(s.open?'':'x')).join(';');
+
 /* 市場區：依目前畫面解析度逐點計算，再裁切到市界 */
 function paintMarket(stores,colorOf){
-  const dpr=window.devicePixelRatio||1, V=M.V, cssW=G.w*M.s0, cssH=G.h*M.s0, step=1.5;
+  const dpr=window.devicePixelRatio||1, V=M.V, cssW=M.fw, cssH=M.fh, step=1.5;
   const rw=Math.ceil(cssW/step), rh=Math.ceil(cssH/step);
   raster.width=rw; raster.height=rh;
   const img=rctx.createImageData(rw,rh), d=img.data, own=new Int16Array(rw*rh).fill(-1);
@@ -570,30 +621,44 @@ const L1={x:0,y:0,good:'sm',cost:1};
 {const d=G.dists.find(d=>d.short==='Q1'); L1.x=d.lx; L1.y=d.ly;}
 const LG={place:{}, sel:null, checked:false};
 const L2={stage:0, r:0, anim:0};
-const L3={show:{sm:true,hm:true,med:true}};
+const L3={show:{sm:true,hm:true,med:true},a:{sm:1,hm:1,med:1},anim:0,seq:0,played:false};
+function l3Animate(){
+  cancelAnimationFrame(L3.anim);
+  const tick=()=>{ if(st.mode!=='learn'||st.step!==4) return; let moving=false;
+    for(const k in L3.a){const t=L3.show[k]?1:0, d=t-L3.a[k]; if(Math.abs(d)>.03&&!reduceMotion()){L3.a[k]+=d*.12; moving=true;} else L3.a[k]=t;}
+    render(); if(moving) L3.anim=requestAnimationFrame(tick); };
+  L3.anim=requestAnimationFrame(tick);
+}
+// 逐層播放：低級 → 中級 → 高級
+function l3Play(){
+  clearTimeout(L3.seq); L3.show={sm:true,hm:false,med:false}; L3.a={sm:L3.a.sm,hm:0,med:0}; l3Animate();
+  const gap=reduceMotion()?700:1500;
+  L3.seq=setTimeout(()=>{ if(st.step!==4) return; L3.show.hm=true; l3Animate();
+    L3.seq=setTimeout(()=>{ if(st.step!==4) return; L3.show.med=true; l3Animate(); },gap); },gap);
+}
 const L4={good:'hm',pop:'real',river:false};
 const COST=[{k:.6,name:'交通不便'},{k:1,name:'一般'},{k:1.5,name:'交通便利'}];
-const STEPS=['商閾與商品圈','商品等級','一家一家開店','圓形變六邊形','高級與低級中地','胡志明市：同一家店','胡志明市：市場區','現代的變化'];
-const VIEW_KIND=['plain','board','plain','plain','plain','map','map','map'];
+const STEPS=['商閾與商品圈','商品等級','一家一家開店','圓形變六邊形','高級與低級中地','胡志明市：同一家店','胡志明市：市場區','現代的變化','真實分布對照'];
+const VIEW_KIND=['plain','board','plain','plain','plain','map','map','map','map'];
 const eyebrow=()=>`講解 ${st.step+1}／${STEPS.length}`;
 function plainView(step){
-  if(step===0){const w=26,h=w*G.h/G.w;return {x:G.w/2-w/2,y:G.h/2-h/2,w,h};}
-  if(step===2){const h=ENTRY.TH+1.2,w=h*G.w/G.h;return {x:ENTRY.TW/2-w/2,y:ENTRY.TH/2-h/2,w,h};}
-  return {...FULL};
+  const ar=M.fw/M.fh;   // 畫面寬高比
+  if(step===0){const h=26*G.h/G.w,w=h*ar;return {x:G.w/2-w/2,y:G.h/2-h/2,w,h};}
+  if(step===2){const h=ENTRY.TH+1.2,w=h*ar;return {x:ENTRY.TW/2-w/2,y:ENTRY.TH/2-h/2,w,h};}
+  const h=M.fill?G.h*.66:G.h,w=h*ar; return {x:G.w/2-w/2,y:G.h/2-h/2,w,h};   // 填滿時拉近一點，六邊形才不會太小太密
 }
+// 步驟 3（一家一家開店）的平原是左右、上下相連的一小塊，不能拉寬
+function wantFill(){return st.mode==='learn'&&VIEW_KIND[st.step]==='plain'&&st.step!==2;}
 const GAME_OPT={pop:'real',river:true};
 const kind=()=>st.mode==='learn'?VIEW_KIND[st.step]:'map';
 
 /* ---------- 三種狀態 ---------- */
 const STATE={ok:{t:'有利可圖',i:'▲'},even:{t:'收支相抵',i:'＝'},bad:{t:'倒閉',i:'✕'}};
 const stateOf=q=>q>1.03?'ok':q>=0.97?'even':'bad';
-function trio(state,gc){
-  const items=[['ok',31,20],['even',26,26],['bad',20,31]];
-  return `<div class="trio">${items.map(([k,rr,rt])=>`<figure class="${k===state?'on':''}" style="--c:var(--st-${k})">
-    <svg viewBox="-36 -36 72 72" aria-hidden="true"><circle r="${rr}" fill="var(${gc})" fill-opacity=".16" stroke="var(${gc})" stroke-width="2.5"/>
-    <circle r="${rt}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><circle r="3.5" fill="var(--ink)"/></svg>
-    <figcaption>${STATE[k].t}</figcaption></figure>`).join('')}</div>
-  <p class="note">實線圓：商品圈　虛線圓：湊滿商閾要走的範圍</p>`;
+function incomeBar(name,v,thr,state,noNote){
+  const pct=Math.min(100,v/thr/2*100);
+  return `<div class="ebars"><div class="ebar"><span>${name}</span><div class="track"><i style="width:${pct}%;background:var(--st-${state})"></i><b class="thr" title="商閾"></b></div><em>${wan(v)}</em></div>
+  ${noNote?'':`<p class="note">直線是商閾 ${wan(thr)}人，長條超過直線才有賺。</p>`}</div>`;
 }
 function verdict(state,detail){return `<div class="verdict ${state}"><span class="vi">${STATE[state].i}</span><div>${STATE[state].t}<small>${detail}</small></div></div>`;}
 
@@ -611,35 +676,32 @@ function drawP1(){
   ov.innerHTML=''; const top=el('g',{},ov), gc=v.g.color;
   el('circle',{cx,cy,r:v.range,fill:`var(${gc})`,'fill-opacity':.16,stroke:`var(${gc})`,'stroke-width':3.5,'vector-effect':'non-scaling-stroke'},top);
   el('circle',{cx,cy,r:v.rThr,fill:'none',stroke:`var(--st-${v.state})`,'stroke-width':3,'stroke-dasharray':'9 7','vector-effect':'non-scaling-stroke'},top);
-  marker(top,cx,cy,P1.good,{ring:true});
+  marker(top,cx,cy,P1.good,{ring:true,closed:v.state==='bad'});
+  if(v.state!=='bad') fxWant('p1'+P1.good+P1.dens+P1.cost,()=>{const a=Math.random()*6.2832, d=v.range*Math.sqrt(Math.random()); return {x:cx+d*Math.cos(a),y:cy+d*Math.sin(a),tx:cx,ty:cy};},Math.round(Math.min(45,14+P1.dens/500)));
   const big=Math.max(v.range,v.rThr);
   label(top,cx,cy-v.range-px(16),`商品圈 ${km(v.range)}`,{fill:`var(${gc})`,size:17});
   if(Math.abs(v.rThr-v.range)>px(30)) label(top,cx,cy+v.rThr+px(16),`湊滿商閾 ${km(v.rThr)}`,{fill:`var(--st-${v.state})`,size:16});
   if(big>V.h/2-px(30)) label(top,cx,V.y+px(24),'圓太大，超出畫面了',{fill:'var(--muted)',size:14});
   const even=Math.round(v.g.thr/(Math.PI*v.range*v.range)/100)*100;
-  const detail={ok:`商品圈內有 ${wan(v.inRange)}人，是商閾的 ${v.q.toFixed(1)} 倍，賺得比成本多。`,
-    even:`商品圈內的人剛好湊滿商閾，收入剛好打平成本，沒有多賺。`,
-    bad:`要走 ${km(v.rThr)} 才湊得滿商閾，但顧客最多只願意走 ${km(v.range)}，客人不夠。`}[v.state];
+  const detail={ok:`顧客是商閾的 ${v.q.toFixed(1)} 倍，賺得比成本多。`,
+    even:`顧客剛好湊滿商閾，收入打平成本。`,
+    bad:`要走 ${km(v.rThr)} 才湊滿商閾，顧客只願意走 ${km(v.range)}，店面熄燈。`}[v.state];
   side(`
   <div class="eyebrow">${eyebrow()}</div>
   <h2>商閾與商品圈</h2>
-  <p>假設一片<b class="hl">均質平原</b>：地面平坦、人口平均分布、往哪個方向都一樣好走。平原中間開了一家店。</p>
   <div class="def">
-    <div style="--c:var(${gc})"><strong>商品圈</strong>：消費者為了買這項商品，<b class="hl">最遠願意走多遠</b>。</div>
-    <div style="--c:var(--ink)"><strong>商閾</strong>：店要撐得下去，<b class="hl">至少需要多少顧客</b>。人口平均分布時，可以換算成「要涵蓋多大範圍才湊得滿」。</div>
+    <div style="--c:var(${gc})"><strong>商品圈</strong>：消費者<b class="hl">最遠願意走多遠</b>來買。</div>
+    <div style="--c:var(--ink)"><strong>商閾</strong>：店要撐下去，<b class="hl">至少需要多少顧客</b>。</div>
   </div>
-  <dl class="readout">
-    <dt>商品圈內人口</dt><dd>${wan(v.inRange)}人</dd>
-    <dt>商閾</dt><dd>${wan(v.g.thr)}人</dd>
-  </dl>
+  ${incomeBar('商品圈內顧客',v.inRange,v.g.thr,v.state)}
   ${verdict(v.state,detail)}
-  ${trio(v.state,gc)}
   <div class="ctrl">
-    <div><label class="lab">商品</label>${segHTML('p1good',Object.values(GOODS).map(x=>({v:x.key,t:`${x.name}（${GRADE[x.key]}）`,c:x.color})),P1.good)}</div>
+    <div><label class="lab">商品</label>${segHTML('p1good',Object.values(GOODS).map(x=>({v:x.key,t:x.name,c:x.color})),P1.good)}</div>
     <div><label class="lab">人口密度（人/km²）</label>${segHTML('p1dens',DENS_OPT.concat(DENS_OPT.some(o=>o.v===P1.dens)?[]:[{v:P1.dens,t:P1.dens.toLocaleString('zh-TW')}]),P1.dens)}
       <button class="btn small" type="button" id="p1even">調到剛好打平（${even.toLocaleString('zh-TW')}）</button></div>
     <div><label class="lab">交通成本</label>${segHTML('p1cost',COST.map((x,i)=>({v:i,t:x.name})),COST.findIndex(x=>x.k===P1.cost))}</div>
   </div>
+  <p class="note">均質平原：人口平均分布、各方向一樣好走。</p>
 `);
   bindSeg('p1good',x=>{P1.good=x;render();});
   bindSeg('p1dens',x=>{P1.dens=+x;render();});
@@ -667,11 +729,11 @@ function drawEntry(){
     const c=edge?ink:(o===0?first:gc); d[q]=c[0];d[q+1]=c[1];d[q+2]=c[2];d[q+3]=edge?190:(o===0?95:(o%2?70:45));}
   rctx.putImageData(img,0,0);
   ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=true; ctx.drawImage(raster,0,0,cv.width,cv.height);
-  // 居民：買不到的人用紅色
+  // 居民：買不到的人用空心紅圈（整片實心紅點太刺眼）
   ctx.setTransform(k,0,0,k,-V.x*k,-V.y*k);
   const sp=ENTRY_DOT, r=Math.max(.05,1.9/M.s), dot=tok('--plain-dot'), bad=tok('--bad');
   for(let y=Math.floor(V.y/sp)*sp+sp/2;y<V.y+V.h;y+=sp){const row=Math.round(y/sp); for(let x=Math.floor(V.x/sp)*sp+(row%2)*sp/2;x<V.x+V.w;x+=sp){
-    ctx.fillStyle=entryOwner(x,y,n)<0?bad:dot; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();}}
+    ctx.beginPath(); ctx.arc(x,y,r,0,7); if(entryOwner(x,y,n)<0){ctx.strokeStyle=bad; ctx.lineWidth=r*.55; ctx.globalAlpha=.75; ctx.stroke(); ctx.globalAlpha=1;} else {ctx.fillStyle=dot; ctx.fill();}}}
   // 店與商品圈
   ov.innerHTML=''; const g=el('g',{},ov);
   for(let i=0;i<n;i++){const sh=E.shops[i];
@@ -680,13 +742,14 @@ function drawEntry(){
       el('circle',{cx:x,cy:y,r:E.R,fill:'none',stroke:'var(--g-sm)','stroke-width':1.4,'stroke-dasharray':'5 5','stroke-opacity':.7,'vector-effect':'non-scaling-stroke'},g);
       marker(g,x,y,'sm',{small:i>0,c:i===0?'--accent':null,ring:i===0});
       if(i===0&&ox===0&&oy===0) label(g,x,y-px(30),'甲店',{fill:'var(--accent)',size:17});}}
+  fxWant('e'+n,()=>{const x=Math.random()*E.TW, y=Math.random()*E.TH, o=entryOwner(x,y,n); if(o<0) return null; const sh=E.shops[o]; return {x,y,tx:x+E.wrap(sh.x-x,E.TW),ty:y+E.wrap(sh.y-y,E.TH)};},90);
   const c=s.cust, avg=c.reduce((a,b)=>a+b,0)/n, mn=Math.min(...c), un=s.unserved/s.total;
   const anyOverlap=c[0]<0.995*ENTRY.D*Math.PI*ENTRY.R*ENTRY.R;
   let msg;
-  if(n===1) msg='平原上先開了<b class="hl">甲店</b>。商品圈內的人都買得到，但商品圈外的人（紅點）走太遠，<b class="hl">買不到</b>。';
-  else if(n===E.N) msg='平原被填滿了：每個人都買得到，每家店的顧客都<b class="hl">剛好等於商閾</b>，收支相抵、沒有超額利潤。這時再開一家，就會有店撐不下去。市場區也排成了<b class="hl">六邊形</b>。';
+  if(n===1) msg='平原上先開了<b class="hl">甲店</b>。商品圈內的人都買得到，但商品圈外的人（空心紅圈）走太遠，<b class="hl">買不到</b>。';
+  else if(n===E.N) msg='平原填滿了：每家店的顧客都<b class="hl">剛好等於商閾</b>，收支相抵。再開一家就會有店倒閉。市場區也排成了<b class="hl">六邊形</b>。';
   else if(!anyOverlap) msg='還有很多人買不到，商人看到商機，就到<b class="hl">沒有店的地方</b>開新店。每家店都還賺得比成本多。';
-  else msg='空地越來越少，新店只能開在別家附近。顧客會去<b class="hl">比較近的店</b>，原本去甲店的人被分走，<b class="hl">甲店的市場區越縮越小</b>，顧客數往商閾靠近。';
+  else msg='空地變少，新店只能開在別家附近。顧客改去<b class="hl">比較近的店</b>，<b class="hl">甲店的市場區越縮越小</b>，顧客數往商閾靠近。';
   const bar=(name,v,cls)=>{const pct=Math.min(100,v/ENTRY.THR/2*100);return `<div class="ebar ${cls||''}"><span>${name}</span><div class="track"><i style="width:${pct}%"></i><b class="thr" title="商閾"></b></div><em>${wan(v)}</em></div>`;};
   side(`
   <div class="eyebrow">${eyebrow()}</div>
@@ -700,13 +763,13 @@ function drawEntry(){
     ${bar('甲店顧客',c[0],'first')}
     ${bar('平均每家',avg)}
     ${bar('最少的一家',mn)}
-    <p class="note">直線是商閾 15 萬人。長條越接近直線，賺得越少。</p>
+    <p class="note">直線是商閾 15 萬人，長條越接近直線賺得越少。</p>
   </div>
   ${verdict(stateOf(c[0]/ENTRY.THR),'甲店的狀態')}
   <div class="row"><button class="btn primary" type="button" id="eNext" ${n>=E.N?'disabled':''}>再開一家</button>
     <button class="btn" type="button" id="ePlay">${LE.timer?'暫停':'自動播放'}</button>
     <button class="btn" type="button" id="eReset">重來</button></div>
-  <p class="note">設定：人口密度每 km² 1 萬人，超市商閾 15 萬人、商品圈 3 km。這片平原往四周無限延伸（左右、上下相連），所以沒有邊緣的問題。新店都開在「離現有的店最遠」的地方。</p>`);
+  <p class="note">新店開在離現有的店最遠的地方；平原上下、左右相連，沒有邊緣。</p>`);
   $('eNext').onclick=()=>{stopEntry(); if(LE.n<E.N){LE.n++; render();}};
   $('ePlay').onclick=()=>{ if(LE.timer){stopEntry();render();return;} if(LE.n>=E.N) LE.n=1;
     LE.timer=setInterval(()=>{ if(st.mode!=='learn'||st.step!==2||LE.n>=E.N){stopEntry();render();return;} LE.n++; render(); },reduceMotion()?1200:750); render(); };
@@ -724,29 +787,29 @@ function drawL1(){
   const top=el('g',{},ov);
   el('circle',{cx:L1.x,cy:L1.y,r:pr.range,fill:`var(${g.color})`,'fill-opacity':.18,stroke:`var(${g.color})`,'stroke-width':3,'vector-effect':'non-scaling-stroke'},top);
   if(pr.rThr!==null) el('circle',{cx:L1.x,cy:L1.y,r:pr.rThr,fill:'none',stroke:`var(--st-${state})`,'stroke-width':2.8,'stroke-dasharray':'8 6','vector-effect':'non-scaling-stroke'},top);
-  marker(top,L1.x,L1.y,L1.good,{ring:true});
+  marker(top,L1.x,L1.y,L1.good,{ring:true,closed:state==='bad'});
+  if(state!=='bad') fxWant('l1'+L1.good+L1.cost+Math.round(L1.x*4)+','+Math.round(L1.y*4),()=>{const a=Math.random()*6.2832, d=pr.range*Math.sqrt(Math.random()), x=L1.x+d*Math.cos(a), y=L1.y+d*Math.sin(a), k=S.cellAt(x,y); if(k<0||Math.random()>Math.sqrt(S.cells[k].pReal/MAXP)) return null; return {x,y,tx:L1.x,ty:L1.y};},60);
   label(top,L1.x,L1.y-pr.range-px(14),`商品圈 ${km(pr.range)}`,{fill:`var(${g.color})`});
   if(pr.rThr!==null && Math.abs(pr.rThr-pr.range)>px(26)) label(top,L1.x,L1.y+pr.rThr+px(14),`湊滿商閾 ${km(pr.rThr)}`,{fill:`var(--st-${state})`,size:14});
   const c=S.cells[S.cellAt(L1.x,L1.y)], d=c?G.dists[c.d]:null;
-  const detail={ok:`商品圈內有 ${wan(pr.inRange)}人，是商閾的 ${q.toFixed(1)} 倍。`,even:'商品圈內的人剛好湊滿商閾。',
-    bad:pr.rThr===null?'走到 40 km 都湊不到商閾。':`要走 ${km(pr.rThr)} 才湊得滿商閾，但顧客最多只願意走 ${km(pr.range)}。`}[state];
+  const detail={ok:`顧客是商閾 ${wan(g.thr)}人的 ${q.toFixed(1)} 倍。`,even:'商品圈內的人剛好湊滿商閾。',
+    bad:pr.rThr===null?'走到 40 km 都湊不到商閾。':`要走 ${km(pr.rThr)} 才湊滿商閾 ${wan(g.thr)}人，顧客只願意走 ${km(pr.range)}。`}[state];
   side(`
   <div class="eyebrow">${eyebrow()}</div>
-  <h2>胡志明市：同一家店，不同地方</h2>
-  <p>真實世界的人口<b class="hl">不是平均分布</b>。同一家店、同樣的商閾，開在人多的地方，小小的範圍就湊得滿；開在人少的地方，要涵蓋很大的範圍才湊得滿。</p>
+  <h2>同一家店，不同地方</h2>
+  <p>真實人口<b class="hl">不是平均分布</b>：人多的地方，小範圍就湊滿商閾；人少的地方要走很遠才湊得滿。</p>
   <dl class="readout">
     <dt>店的位置</dt><dd>${d?esc(d.short):'—'}<span class="note">（${Math.round(DENS[c?c.d:0]).toLocaleString('zh-TW')} 人/km²）</span></dd>
     <dt>湊滿商閾要走</dt><dd>${pr.rThr===null?'超過 40 km':km(pr.rThr)}</dd>
-    <dt>商品圈內人口</dt><dd>${wan(pr.inRange)}人</dd>
-    <dt>商閾</dt><dd>${wan(g.thr)}人</dd>
   </dl>
+  ${incomeBar('商品圈內顧客',pr.inRange,g.thr,state,true)}
   ${verdict(state,detail)}
   <div class="ctrl">
-    <div><label class="lab">把店搬到</label><div class="chips">${JUMP.map(n=>`<button type="button" class="chip" style="--c:var(--accent)" data-j="${n}" aria-pressed="${d&&d.short===n}">${n}</button>`).join('')}</div></div>
-    <div><label class="lab">商品</label>${segHTML('l1good',Object.values(GOODS).map(x=>({v:x.key,t:`${x.name}（${GRADE[x.key]}）`,c:x.color})),L1.good)}</div>
+    <div><label class="lab">把店搬到</label><div class="chips">${JUMP.map(n=>`<button type="button" class="chip sm" style="--c:var(--accent)" data-j="${n}" aria-pressed="${d&&d.short===n}">${n}</button>`).join('')}</div></div>
+    <div><label class="lab">商品</label>${segHTML('l1good',Object.values(GOODS).map(x=>({v:x.key,t:x.name,c:x.color})),L1.good)}</div>
     <div><label class="lab">交通成本</label>${segHTML('l1cost',COST.map((x,i)=>({v:i,t:x.name})),COST.findIndex(x=>x.k===L1.cost))}</div>
   </div>
-  <p class="note">拖曳地圖上的店，或直接點地圖換位置；拖曳空白處可以移動地圖，滾輪或雙指可以縮放。</p>`);
+`);
   document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const t=G.dists.find(x=>x.short===b.dataset.j); L1.x=t.lx; L1.y=t.ly; render();});
   bindSeg('l1good',v=>{L1.good=v;render();});
   bindSeg('l1cost',v=>{L1.cost=COST[+v].k;render();});
@@ -771,14 +834,15 @@ function drawModern(){
   paintMarket(stores,(s,i)=>withA(gc,[175,130,95][i%3]));
   ov.innerHTML=''; labels(ov);
   stores.forEach(s=>marker(ov,s.x,s.y,s.good,{small:L5.good==='sm',closed:!s.open}));
+  fxWant('l5'+L5.good+L5.sc+L5.online,fxOwner(stores,r.owner,'real'),Math.round(80*(opt.share||1)));
   const sum=list=>{const o=list.filter(s=>s.open);return {n:o.length,avg:o.length?o.reduce((a,s)=>a+s.cust,0)/o.length:0};};
   const A=sum(b0), B=sum(stores), sv0=servedShare(r0.owner), sv1=servedShare(r.owner);
   const delta=(a,b,f)=>{const dd=b-a; return dd===0?'':`<span class="delta ${dd>0?'up':'down'}">${dd>0?'↑':'↓'} ${f(Math.abs(dd))}</span>`;};
   const msg={
-    base:'這是模型自動排出的店家分布（真實人口、考慮過河）。選一個情境，看看市場區怎麼變。',
-    traffic:'交通變便利，消費者願意走得更遠（商品圈變成 1.5 倍）。原本商品圈外、買不到的郊區居民，現在也買得到了，<b class="hl">市場區向外擴大</b>，每家店的顧客也變多。',
-    delivery:L5.good==='sm'?'外送平台讓消費者不用出門，商品圈變成外送能送到的距離（模型設為 2 倍，6 km）。<b class="hl">低級商品的商品圈大幅擴大</b>，原本買不到的地方也被服務到。':'大賣場的商品大多是一次買很多、體積大的東西，比較少靠外送平台，所以這個情境只改變超市（低級商品）。切換到超市看看。',
-    online:`有 <b class="hl">${L5.online}%</b> 的消費改到網路購買，實體店的顧客跟著減少。顧客掉到商閾以下的店<b class="hl">倒閉</b>（打叉），它的顧客改去附近還開著的店。`
+    base:'模型排出的店家分布（真實人口、考慮過河）。選一個情境，看市場區怎麼變。',
+    traffic:'消費者願意走得更遠（商品圈 1.5 倍）。原本買不到的郊區居民也買得到了，<b class="hl">市場區向外擴大</b>。',
+    delivery:L5.good==='sm'?'消費者不用出門，商品圈變成外送能送到的距離（模型設為 2 倍，6 km）。<b class="hl">低級商品的商品圈大幅擴大</b>。':'大賣場的商品體積大、一次買很多，較少靠外送，這個情境只影響超市。切換到超市看看。',
+    online:`<b class="hl">${L5.online}%</b> 的消費改到網路，實體店顧客減少。掉到商閾以下的店<b class="hl">倒閉</b>（熄燈打叉），顧客改去附近的店。`
   }[L5.sc];
   side(`
   <div class="eyebrow">${eyebrow()}</div>
@@ -790,17 +854,90 @@ function drawModern(){
   </div>
   <p>${msg}</p>
   <table class="tb"><thead><tr><th></th><th class="num">原本</th><th class="num">這個情境</th></tr></thead><tbody>
-    <tr><th>營業中的實體店</th><td class="num">${A.n} 家</td><td class="num">${B.n} 家 ${delta(A.n,B.n,v=>v+' 家')}</td></tr>
-    <tr><th>買得到的人口比例</th><td class="num">${(sv0*100).toFixed(0)}%</td><td class="num">${(sv1*100).toFixed(0)}% ${delta(Math.round(sv0*100),Math.round(sv1*100),v=>v+'%')}</td></tr>
+    <tr><th>營業中的店</th><td class="num">${A.n} 家</td><td class="num">${B.n} 家 ${delta(A.n,B.n,v=>v+' 家')}</td></tr>
+    <tr><th>買得到的人口</th><td class="num">${(sv0*100).toFixed(0)}%</td><td class="num">${(sv1*100).toFixed(0)}% ${delta(Math.round(sv0*100),Math.round(sv1*100),v=>v+'%')}</td></tr>
     <tr><th>平均每家顧客</th><td class="num">${wan(A.avg)}人</td><td class="num">${wan(B.avg)}人</td></tr>
   </tbody></table>
-  <div class="def"><div><strong>想一想</strong><br>${L5.sc==='online'?'網購越來越普遍，哪些實體店最先撐不下去？哪些店不怕網購？':'商品圈變大以後，業者會想把店開得更少、更大，還是更多、更小？為什麼？'}</div></div>
-  <p class="note">店的位置維持「原本」的分布，只改變商品圈或來店消費的比例。</p>
+  <div class="def"><div><strong>想一想：</strong>${L5.sc==='online'?'哪些實體店最先撐不下去？哪些店不怕網購？':'商品圈變大後，業者會把店開得更少更大，還是更多更小？'}</div></div>
   <div class="row"><button class="btn primary" type="button" id="goSolo">開始個人挑戰</button><button class="btn" type="button" id="goTeam">開始分組對戰</button></div>`);
   $('goSolo').onclick=()=>setMode('solo'); $('goTeam').onclick=()=>setMode('team');
   bindSeg('l5good',v=>{L5.good=v;render();});
   bindSeg('l5sc',v=>{L5.sc=v;render();});
   bindSeg('l5on',v=>{L5.online=+v;render();});
+}
+
+/* ===================== 講解 9：胡志明市真實分布對照 ===================== */
+// 真實的店：OpenStreetMap（2026-11-15 下載，ODbL），已換算成模型的公里座標並用舊市界裁切，只留位置、不含名稱。
+// sm：shop=supermarket；hm：shop=mall；med：amenity=hospital、名稱是醫院（非診所）且有維基百科條目。處理腳本在 tools/osm/。
+const REAL={"sm":[[8.29,17.74],[15.03,21.78],[17.95,23.47],[24.45,37.38],[24.75,44.27],[25.72,50.93],[26.65,31.15],[27.5,40.67],[28.29,30.62],[28.38,45.09],[28.59,46.38],[28.6,44.87],[29.07,52.66],[29.16,31.16],[29.21,52.73],[29.43,34.69],[29.85,42.59],[29.9,44.59],[29.9,46.15],[29.97,44.05],[30.03,31.27],[30.09,42.38],[30.09,43.72],[30.16,42.75],[30.17,48.52],[30.2,46.73],[30.25,46.7],[30.32,34.42],[30.32,43.79],[30.33,47.59],[30.4,34.48],[30.41,44.55],[30.43,41.32],[30.47,46.39],[30.52,43.81],[30.52,45.96],[30.59,37.85],[30.62,46.73],[30.66,43.26],[30.8,37.65],[30.8,43.62],[30.82,44.12],[30.86,37.56],[30.96,51.36],[31.18,37.92],[31.41,41.49],[31.45,45.97],[31.52,37.96],[31.62,44.3],[31.71,44.2],[31.75,38.22],[31.79,39.01],[31.8,45.31],[31.81,46.52],[31.82,42.67],[31.85,47.39],[32.06,43.78],[32.11,46.04],[32.18,40.29],[32.23,43.46],[32.5,36.38],[32.78,42.16],[32.81,32.42],[33.14,46.52],[33.21,36.37],[33.67,33.95],[34.23,44.24],[34.29,35.36],[34.46,47.16],[34.65,42.48],[35.16,45.46],[35.23,41.53],[35.27,45.89],[35.39,44.39],[35.46,43.79],[35.49,33.81],[35.49,44.51],[35.5,46.08],[35.51,42.52],[35.57,43.39],[35.68,40.36],[35.77,41.84],[35.81,41.21],[35.82,41.94],[35.82,44.48],[35.84,37.18],[36.04,41.11],[36.04,44.27],[36.08,48.0],[36.12,43.03],[36.24,42.57],[36.26,45.51],[36.34,41.77],[36.36,41.36],[36.43,45.4],[36.43,45.67],[36.48,45.53],[36.5,45.65],[36.58,48.33],[36.6,41.92],[36.6,43.8],[36.69,41.94],[36.69,42.52],[36.76,41.95],[36.86,41.92],[36.95,42.35],[36.96,41.86],[36.98,40.05],[36.98,42.27],[36.99,42.2],[36.99,47.61],[37.03,43.14],[37.11,44.27],[37.12,45.47],[37.13,42.48],[37.21,42.54],[37.26,44.15],[37.29,43.62],[37.3,43.57],[37.35,45.38],[37.41,37.75],[37.41,44.33],[37.52,46.99],[37.68,44.55],[37.73,43.97],[37.86,44.64],[37.91,41.37],[38.01,44.92],[38.03,44.7],[38.04,45.13],[38.05,44.76],[38.18,41.14],[38.18,45.21],[38.2,38.14],[38.25,37.37],[38.25,44.81],[38.29,45.24],[38.3,41.92],[38.31,45.02],[38.32,44.92],[38.36,44.8],[38.51,43.07],[38.53,44.34],[38.54,44.82],[38.58,45.18],[38.6,41.89],[38.6,44.17],[38.63,45.38],[38.64,44.41],[38.65,38.45],[38.7,41.04],[38.73,45.93],[38.74,42.89],[38.76,42.59],[38.8,44.65],[38.8,44.82],[38.81,40.3],[38.83,39.97],[38.83,44.06],[38.86,41.48],[38.88,47.26],[38.9,42.68],[38.9,45.06],[38.94,45.24],[38.95,44.08],[38.96,44.73],[38.99,44.8],[39.0,34.84],[39.01,44.48],[39.01,44.93],[39.04,44.38],[39.05,39.53],[39.07,44.94],[39.12,40.42],[39.13,44.97],[39.16,39.21],[39.21,44.55],[39.25,42.65],[39.25,44.49],[39.26,38.88],[39.3,41.09],[39.34,42.76],[39.35,43.86],[39.38,44.6],[39.39,44.02],[39.45,43.99],[39.46,38.93],[39.5,40.62],[39.5,45.35],[39.5,49.94],[39.6,43.42],[39.63,42.6],[39.67,50.04],[39.68,44.86],[39.71,39.84],[39.73,48.8],[39.77,44.26],[39.78,46.2],[39.79,47.5],[39.79,50.21],[39.82,44.13],[39.87,45.87],[39.88,43.92],[39.93,43.58],[39.97,46.12],[39.98,43.52],[40.04,48.52],[40.09,45.64],[40.09,48.61],[40.11,41.75],[40.15,38.53],[40.25,45.06],[40.28,45.89],[40.32,49.08],[40.39,46.06],[40.51,35.93],[40.55,42.01],[40.56,49.64],[40.58,42.11],[40.64,42.06],[40.66,48.96],[40.68,39.7],[40.74,41.69],[40.87,37.55],[40.87,37.63],[40.93,38.55],[41.07,37.4],[41.11,47.07],[41.36,38.58],[41.38,48.93],[41.4,42.21],[41.47,42.98],[41.55,38.17],[41.57,42.15],[41.66,39.2],[41.74,40.81],[41.74,41.59],[41.91,35.79],[42.16,47.96],[42.49,39.52],[42.52,48.48],[42.93,47.21],[42.99,40.86],[43.11,33.92],[43.21,43.18],[43.22,46.37],[43.26,47.28],[43.31,54.99],[43.34,50.72],[43.37,40.43],[43.48,40.65],[43.59,41.09],[43.85,36.12],[43.92,40.74],[44.09,41.01],[44.18,41.14],[44.35,36.44],[44.48,40.26],[44.49,40.86],[44.51,40.52],[44.52,43.43],[44.62,40.86],[44.91,41.09],[44.94,35.31],[45.02,35.39],[45.06,40.43],[45.4,43.56],[45.41,42.34],[45.67,42.68],[45.78,42.92],[46.22,36.11],[46.23,43.22],[46.67,36.71],[47.19,44.13],[47.3,39.61],[47.47,35.7],[47.7,33.49],[48.02,35.97],[48.15,36.06],[48.43,35.52],[54.54,36.03],[68.66,83.85]],"hm":[[26.22,20.68],[29.74,47.35],[30.28,40.86],[33.72,47.24],[34.25,40.93],[34.49,46.07],[35.31,45.91],[35.62,39.57],[35.69,39.35],[36.04,44.27],[36.37,37.76],[36.45,45.68],[36.59,48.36],[36.83,37.54],[36.94,37.71],[37.09,47.57],[37.21,38.19],[37.27,43.64],[37.45,44.96],[37.51,44.42],[38.29,43.45],[38.83,45.25],[39.44,44.01],[39.6,47.53],[39.74,48.76],[39.86,43.88],[41.41,48.87],[41.73,37.93],[41.77,44.11],[42.93,47.23],[43.0,40.89],[43.84,40.75],[44.5,40.86],[44.68,40.82],[46.5,35.49],[46.56,42.31],[54.43,36.05],[54.99,36.22]],"med":[[29.28,47.61],[34.29,42.0],[34.97,45.78],[35.18,45.86],[35.49,45.96],[35.55,45.75],[35.71,43.83],[36.08,44.47],[36.11,45.98],[36.34,46.1],[36.64,45.79],[36.95,46.08],[37.02,46.19],[37.27,38.98],[37.34,43.88],[37.73,43.38],[37.84,44.46],[37.93,43.58],[38.72,40.58],[39.31,44.11],[39.68,43.07]]};
+// 模型的醫學中心：S.autoPlace('med',{pop:'real',river:true}) 的結果，預先算好（現場算要一秒多）
+const MED_LAYOUT=[[38.25,41.25],[38.25,41.25],[38.25,41.25]];
+const L6={good:'sm',show:'both',q:-1};
+const RNAME={sm:'超市',hm:'購物中心',med:'大型醫院'};
+const CORE_KM=10;
+function realView(){const w=38; setView(38.5-w/2, 42.5-w*M.fh/M.fw/2, w);}   // 市區（Hóc Môn 到 Nhà Bè、Bình Chánh 到 Thủ Đức）
+function realModel(good){
+  const pts=good==='med'?MED_LAYOUT:(LAYOUT[`${good}-real-1`]||[]);
+  const list=pts.map(([x,y])=>({x,y,side:S.cells[S.cellAt(x,y)].side,good}));
+  settleCached(list,{pop:'real',river:true});
+  return list.filter(s=>s.open);
+}
+function realLegend(){
+  const g=GOODS[L6.good]; let h='';
+  if(L6.show!=='real') h+=`<span class="k"><span class="mk" style="--c:var(${g.color});width:18px;height:18px;font-size:10px">${CHAR[L6.good]}</span>模型排的${g.name}</span>`;
+  if(L6.show!=='model') h+=`<span class="k"><span class="sw" style="width:11px;height:11px;background:var(${g.color});box-shadow:0 0 0 1.5px var(--ink)"></span>真實的${RNAME[L6.good]}</span>`;
+  return h+`<span class="k"><span style="display:inline-block;width:22px;border-top:2px dashed var(--ink)"></span>離 Q1 ${CORE_KM} km</span>`;
+}
+function drawReal(){
+  setDensFill(false,true); riverHL(false); riverOn=false; clearCanvas();
+  const good=L6.good, g=GOODS[good], col=`var(${g.color})`, small=good==='sm';
+  const model=realModel(good), real=REAL[good], c0=G.dists[0];
+  const showM=L6.show!=='real', showR=L6.show!=='model';
+  ov.innerHTML=''; labels(ov);
+  el('circle',{cx:c0.lx,cy:c0.ly,r:CORE_KM,fill:'none',stroke:'var(--ink)','stroke-width':px(1.5),'stroke-dasharray':`${px(7)} ${px(5)}`,opacity:.7,'pointer-events':'none'},ov);
+  if(showM){
+    const seen={};   // 同一個位置排了不只一家時，左右錯開
+    model.forEach(s=>{const key=s.x+','+s.y, n=model.filter(t=>t.x===s.x&&t.y===s.y).length, i=seen[key]=(seen[key]||0)+1;
+      const x=s.x+(i-(n+1)/2)*px(small?16:24);
+      if(L6.show==='model'){marker(ov,x,s.y,good,{small});return;}
+      const r=px(small?9:13), m=el('g',{transform:`translate(${x} ${s.y})`,'pointer-events':'none'},ov);
+      el('circle',{r,fill:'var(--panel)','fill-opacity':.6,stroke:col,'stroke-width':px(3)},m);
+      el('text',{'font-size':r*1.1,'text-anchor':'middle','dominant-baseline':'central',fill:col,'font-weight':700,y:px(.5)},m,CHAR[good]);});
+  }
+  if(showR){const r=px(small?4.5:6.5);
+    real.forEach(([x,y])=>el('circle',{cx:x,cy:y,r,fill:col,stroke:'var(--ink)','stroke-width':px(1.3),'pointer-events':'none'},ov));}
+  const near=L=>L.filter(p=>Math.hypot((p.x??p[0])-c0.lx,(p.y??p[1])-c0.ly)<=CORE_KM).length;
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const inD=name=>real.filter(([x,y])=>{const k=S.cellAt(x,y);return k>=0&&G.dists[S.cells[k].d].short===name;}).length;
+  const nm=model.length, nr=real.length;
+  const QA={
+    sm:['都是市中心密、郊區疏；Củ Chi、Cần Giờ 幾乎沒有超市。',
+        `真實有 ${nr} 處，約是模型的 ${Math.round(nr/Math.max(1,nm))} 倍，而且更集中在市中心，光是 Q1 就有 ${inD('Q1')} 處。`,
+        '真實的超市有大有小，小型超市的商閾遠低於 15 萬人；業者還會看所得和上班、觀光的人潮，不只看住了多少人。'],
+    hm:['數量比超市少、間距比超市大，符合「等級越高，數量越少」。',
+        `模型排了 ${nm} 家，Q12、Hóc Môn 各有一家，真實卻沒有；真實的 ${nr} 處集中在市中心和 Thủ Đức（${inD('Thủ Đức')} 處）。`,
+        '購物中心喜歡聚在一起吸引人潮，也挑所得高、交通方便的新市區；模型只算「誰離得最近」和人口數。'],
+    med:['數量最少，符合高級中地「數量少、服務範圍大」。',
+        `模型只排得出 ${nm} 家；真實有 ${nr} 家，其中 ${inD('Q5')} 家擠在 Q5，幾乎全在離 Q1 ${CORE_KM} km 內。`,
+        '大醫院多是歷史悠久的公立醫院，設在老市區；服務範圍遠超過市界，越南南部各省的病人都會來。']
+  }[good];
+  const QS=['哪裡相符？','哪裡不符？','為什麼不符？'];
+  side(`
+  <div class="eyebrow">${eyebrow()}</div>
+  <h2>胡志明市：真實分布對照</h2>
+  <div class="ctrl">
+    <div><label class="lab">商品（低級 → 中級 → 高級）</label>${segHTML('l6good',[{v:'sm',t:'超市',c:'--g-sm'},{v:'hm',t:'購物中心',c:'--g-hm'},{v:'med',t:'大型醫院',c:'--g-med'}],L6.good)}</div>
+    <div><label class="lab">地圖上顯示</label>${segHTML('l6show',[{v:'model',t:'模型排的店'},{v:'real',t:'真實的店'},{v:'both',t:'疊在一起'}],L6.show)}</div>
+  </div>
+  <table class="tb"><thead><tr><th></th><th class="num">模型的${g.name}</th><th class="num">真實的${RNAME[good]}</th></tr></thead><tbody>
+    <tr><th>數量</th><td class="num">${nm} 家</td><td class="num">${nr} 處</td></tr>
+    <tr><th>離 Q1 ${CORE_KM} km 內</th><td class="num">${pct(near(model),nm)}</td><td class="num">${pct(near(real),nr)}</td></tr>
+  </tbody></table>
+  <div class="qa">${QS.map((q,i)=>`<button type="button" data-q="${i}" aria-expanded="${L6.q===i}">${q}</button>${L6.q===i?`<p>${QA[i]}</p>`:''}`).join('')}</div>
+  <p class="note">先讓學生看圖回答，再點題目看參考答案。真實資料：OpenStreetMap（2026 年 11 月，© OpenStreetMap 貢獻者），由志願者標註，可能不完整。</p>`);
+  bindSeg('l6good',v=>{L6.good=v;L6.q=-1;render();});
+  bindSeg('l6show',v=>{L6.show=v;render();});
+  $('side').querySelectorAll('.qa button').forEach(b=>b.onclick=()=>{const i=+b.dataset.q; L6.q=L6.q===i?-1:i; render();});
 }
 
 /* ===================== 講解 2：商品等級 ===================== */
@@ -828,14 +965,14 @@ function drawGrade(){
   if(b.dataset.h!==html){b.innerHTML=html;b.dataset.h=html;}
   const placed=Object.keys(LG.place).length, right=CARDS.filter((c,i)=>LG.place[i]===c.g).length;
   const wrong=LG.checked?CARDS.map((c,i)=>LG.place[i]&&LG.place[i]!==c.g?`<li><b>${c.t}</b>應該是${GRADE[c.g]}商品：${c.why}</li>`:'').join(''):'';
-  const rows=[['購買次數','多（天天買）','中等','少（很久才買一次）'],['價格','低','中等','高'],['商閾','小','中等','大'],['商品圈','小','中等','大'],['店家數量','多、到處都有','較少','很少，集中在大都市'],['模型中的店','超市','大賣場','醫學中心']];
+  const rows=[['購買次數','多','中等','少'],['價格','低','中等','高'],['商閾','小','中等','大'],['商品圈','小','中等','大'],['店家數量','多','較少','很少'],['模型中的店','超市','大賣場','醫學中心']];
   side(`
   <div class="eyebrow">${eyebrow()}</div>
   <h2>商品等級</h2>
-  <p>商品依<b class="hl">商閾和商品圈的大小</b>分成不同等級。愈常買、愈便宜的商品等級愈低；愈少買、愈貴的商品等級愈高。</p>
+  <p>商品依<b class="hl">商閾和商品圈的大小</b>分級：愈常買、愈便宜，等級愈低。</p>
   <table class="tb"><thead><tr><th></th><th style="color:var(--g-sm)">低級商品</th><th style="color:var(--g-hm)">中級商品</th><th style="color:var(--g-med)">高級商品</th></tr></thead>
   <tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
-  <p class="note">把商品卡拖到正確的等級框，或先點卡片、再點等級框。</p>
+  <p class="note">把商品卡拖到等級框，或先點卡片、再點框。</p>
   ${LG.checked?`<div class="verdict ${right===CARDS.length?'ok':'bad'}">${right===CARDS.length?'✔':'✕'}<div>答對 ${right}／${CARDS.length}<small>${right===CARDS.length?'全部正確！':'看看下面的說明，再調整一下。'}</small></div></div>${wrong?`<ul style="margin:0;padding-left:1.2em;display:grid;gap:4px">${wrong}</ul>`:''}`:''}
   <div class="row"><button class="btn primary" type="button" id="gCheck" ${placed?'':'disabled'}>檢查答案</button><button class="btn" type="button" id="gReset">重新分類</button><button class="btn" type="button" id="gShow">顯示答案</button></div>`);
   $('gCheck').onclick=()=>{LG.checked=true;render();};
@@ -881,10 +1018,10 @@ const L2STAGES=[
 ];
 function latt(a,m){
   const pts=[],cx=G.w/2,cy=G.h/2;
-  for(let j=-14;j<=14;j++)for(let i=-14;i<=14;i++){
+  for(let j=-22;j<=22;j++)for(let i=-22;i<=22;i++){
     if(m>1&&(((i%m)+m)%m||((j%m)+m)%m)) continue;
     const x=cx+a*(i+j/2), y=cy+a*(R3/2)*j;
-    if(x>-a&&x<G.w+a&&y>-a&&y<G.h+a) pts.push({x,y,i,j,inside:x>=0&&x<=G.w&&y>=0&&y<=G.h});
+    const V=M.V; if(x>V.x-a&&x<V.x+V.w+a&&y>V.y-a&&y<V.y+V.h+a) pts.push({x,y,i,j,inside:x>=V.x&&x<=V.x+V.w&&y>=V.y&&y<=V.y+V.h});
   }
   return pts;
 }
@@ -908,8 +1045,8 @@ function drawL2(){
   <h2>圓形變六邊形</h2>
   <div class="ctrl">${segHTML('l2st',L2STAGES.map((x,i)=>({v:i,t:x.t})),L2.stage)}</div>
   <p>${S2.txt}</p>
-  <div class="def"><div><strong>中地理論的假設</strong><br>地表平坦一致（均質平原）、人口平均分布、各方向交通一樣方便、消費者都去最近的店買。</div></div>
-  <p class="note">米色點代表平均分布的居民。按上面的按鈕切換圓形和六邊形（鍵盤 1～4 也可以）。</p>`);
+  <div class="def"><div><strong>中地理論的假設</strong><br>均質平原、人口平均分布、各方向交通一樣方便、消費者都去最近的店。</div></div>
+  <p class="note">鍵盤 1～4 也可以切換。</p>`);
   bindSeg('l2st',v=>setL2(+v));
 }
 function setL2(i){
@@ -920,30 +1057,34 @@ function setL2(i){
 }
 
 /* ===================== 講解 4：高級與低級中地 ===================== */
-const LV3=[{good:'sm',m:1,w:1.6},{good:'hm',m:2,w:3},{good:'med',m:4,w:4.5}];
+const LV3=[{good:'sm',m:1,w:1.1,o:.55},{good:'hm',m:2,w:2.2,o:.85},{good:'med',m:4,w:3.4,o:1}];
 function drawL3(){
+  if(!L3.played){L3.played=true; l3Play();}
   paintPlain(); ov.innerHTML='';
   const a=10, lay=el('g',{},ov), counts={};
   LV3.forEach(L=>{ const pts=latt(a,L.m); counts[L.good]=pts.filter(p=>p.inside).length;
-    if(!L3.show[L.good]) return;
-    pts.forEach(p=>el('path',{d:hexPath(p.x,p.y,a*L.m/R3),fill:'none',stroke:`var(${GOODS[L.good].color})`,'stroke-width':L.w,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'},lay));
+    const al=L3.a[L.good]; if(al<.02) return;
+    const gl=el('g',{opacity:al},lay), dimmed=LV3.some(H=>H.m>L.m&&L3.a[H.good]>.5);
+    if(L.m>1) pts.forEach(p=>el('path',{d:hexPath(p.x,p.y,a*L.m/R3),fill:`var(${GOODS[L.good].color})`,'fill-opacity':.05,stroke:'none'},gl));
+    pts.forEach(p=>el('path',{d:hexPath(p.x,p.y,a*L.m/R3),fill:'none',stroke:`var(${GOODS[L.good].color})`,'stroke-width':L.w,'stroke-opacity':dimmed?L.o:1,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'},gl));
   });
-  latt(a,1).forEach(p=>{ let top=null; LV3.forEach(L=>{ if(L3.show[L.good]&&(L.m===1||(((p.i%L.m)+L.m)%L.m===0&&((p.j%L.m)+L.m)%L.m===0))) top=L.good; });
+  latt(a,1).forEach(p=>{ let top=null; LV3.forEach(L=>{ if(L3.a[L.good]>.5&&(L.m===1||(((p.i%L.m)+L.m)%L.m===0&&((p.j%L.m)+L.m)%L.m===0))) top=L.good; });
     if(top) marker(lay,p.x,p.y,top,{small:top==='sm'}); });
-  const rows=LV3.map(L=>{const g=GOODS[L.good];return `<tr><td><span class="mk" style="--c:var(${g.color})">${CHAR[L.good]}</span></td><td>${g.name}<br><span class="note">${GRADE[L.good]}商品</span></td><td class="num">${wan(g.thr)}人</td><td class="num">${g.range} km</td><td class="num">${counts[L.good]}</td></tr>`;}).join('');
+  const rows=LV3.map(L=>{const g=GOODS[L.good];return `<tr><td><span class="mk" style="--c:var(${g.color})">${CHAR[L.good]}</span></td><td>${g.name}</td><td class="num">${wan(g.thr)}人</td><td class="num">${g.range} km</td><td class="num">${counts[L.good]}</td></tr>`;}).join('');
   side(`
   <div class="eyebrow">${eyebrow()}</div>
   <h2>高級與低級中地</h2>
   <div class="chips">${LV3.map(L=>`<button type="button" class="chip" data-l3="${L.good}" aria-pressed="${L3.show[L.good]}" style="--c:var(${GOODS[L.good].color})">${GRADE[L.good]}・${GOODS[L.good].name}</button>`).join('')}</div>
   <table class="tb"><thead><tr><th></th><th>商品</th><th class="num">商閾</th><th class="num">商品圈</th><th class="num">圖上數量</th></tr></thead><tbody>${rows}</tbody></table>
-  <ul style="margin:0;padding-left:1.2em;display:grid;gap:6px">
-    <li>提供高級商品的地方是<b class="hl">高級中地</b>；只提供低級商品的地方是<b class="hl">低級中地</b>。</li>
-    <li>商品等級愈高，<b class="hl">商閾愈大、商品圈愈大</b>，所以高級中地<b class="hl">數量少、間距大</b>。</li>
-    <li>高級中地也賣低級商品：有醫學中心的地方，也有大賣場和超市。</li>
-    <li>低級中地的市場區一層層包在高級中地的市場區裡，形成<b class="hl">中地階層</b>。</li>
+  <div class="row"><button class="btn primary" type="button" id="l3play">逐層播放</button><span class="note">點上面的按鈕可以單獨開關每一層</span></div>
+  <ul style="margin:0;padding-left:1.2em;display:grid;gap:5px">
+    <li>等級愈高，<b class="hl">商閾、商品圈愈大</b>，所以高級中地<b class="hl">數量少、間距大</b>。</li>
+    <li>高級中地也提供中、低級商品：有醫學中心的地方，也有大賣場和超市。</li>
+    <li>低級的市場區一層層包在高級的市場區裡，形成<b class="hl">中地階層</b>。</li>
   </ul>
-  <p class="note">表中商閾、商品圈是本模型的設定值，用來比較等級高低，不是實際統計。點上面的按鈕可以單獨看某一層。</p>`);
-  document.querySelectorAll('[data-l3]').forEach(b=>b.onclick=()=>{const k=b.dataset.l3;L3.show[k]=!L3.show[k];if(!Object.values(L3.show).some(Boolean))L3.show[k]=true;render();});
+  <p class="note">商閾、商品圈是本模型的設定值，不是實際統計。</p>`);
+  $('l3play').onclick=l3Play;
+  document.querySelectorAll('[data-l3]').forEach(b=>b.onclick=()=>{const k=b.dataset.l3;clearTimeout(L3.seq);L3.show[k]=!L3.show[k];if(!Object.values(L3.show).some(Boolean))L3.show[k]=true;l3Animate();});
 }
 
 /* ===================== 講解 5：回到胡志明市 ===================== */
@@ -955,17 +1096,18 @@ function drawL4(){
   paintMarket(stores,(s,i)=>withA(gc,[175,130,95][i%3]));
   ov.innerHTML=''; labels(ov);
   stores.forEach(s=>marker(ov,s.x,s.y,s.good,{small:L4.good==='sm',closed:!s.open}));
+  fxWant('l4'+L4.good+L4.pop+L4.river,fxOwner(stores,r.owner,L4.pop),80);
   const ai={}; for(let k=0;k<S.N;k++){const o=r.owner[k]; if(o>=0) ai[o]=(ai[o]||0)+CELL*CELL;}
   const vals=Object.values(ai), n=stores.filter(s=>s.open).length;
   const mn=vals.length?Math.min(...vals):0, mx=vals.length?Math.max(...vals):0;
   let msg;
   if(n===0) msg=`人口平均分布時，每平方公里只有約 ${Math.round(UNI_DENS).toLocaleString('zh-TW')} 人，${g.range} km 的商品圈內湊不到 ${wan(g.thr)}人，<b class="hl">一家超市都開不起來</b>。換成真實人口看看。`;
-  else if(uni) msg=`人口平均分布時，店就像理論一樣排成<b class="hl">等距的三角格子</b>，市場區是大小相同的<b class="hl">六邊形</b>。市界邊緣的店人口不夠，開不起來。`;
-  else msg=`真實人口集中在市中心：<b class="hl">市中心人多，市場區小而密</b>；郊區人少，市場區大而疏，Cần Giờ 甚至沒有店。市場區不再是整齊的六邊形。`;
-  if(L4.river) msg+=` 開啟河流阻隔後，過河要多走（Thủ Đức +2 km、Cần Giờ +6 km），市場區會<b class="hl">沿著河流切開</b>。`;
+  else if(uni) msg=`人口平均分布時，店排成<b class="hl">等距的三角格子</b>，市場區是大小相同的<b class="hl">六邊形</b>。市界邊緣人口不夠，開不起來。`;
+  else msg=`<b class="hl">市中心人多，市場區小而密</b>；郊區人少，市場區大而疏，Cần Giờ 甚至沒有店。市場區不再是整齊的六邊形。`;
+  if(L4.river) msg+=` 過河要多走（Thủ Đức +2 km、Cần Giờ +6 km），市場區<b class="hl">沿著河流切開</b>。`;
   side(`
   <div class="eyebrow">${eyebrow()}</div>
-  <h2>胡志明市：市場區</h2>
+  <h2>胡志明市的市場區</h2>
   <div class="ctrl">
     <div><label class="lab">商品</label>${segHTML('l4good',[{v:'sm',t:'超市（低級）',c:'--g-sm'},{v:'hm',t:'大賣場（中級）',c:'--g-hm'}],L4.good)}</div>
     <div><label class="lab">人口</label>${segHTML('l4pop',[{v:'uni',t:'平均分布（理論）'},{v:'real',t:'真實人口（2019）'}],L4.pop)}</div>
@@ -977,8 +1119,7 @@ function drawL4(){
     <dt>最大市場區</dt><dd>${n?Math.round(mx).toLocaleString('zh-TW')+' km²':'—'}</dd>
   </dl>
   <p>${msg}</p>
-  <div class="def"><div><strong>重點</strong><br>中地理論在均質平原上推出六邊形市場區；真實世界的人口分布、河流與交通，會讓市場區變形。</div></div>
-  <p class="note">${uni?'平均分布時，店依理論排成間距 13.6 km 的三角格子。':'真實人口時，模型每次挑「還沒被服務的人口最多」的地方開店，直到湊不到商閾為止。'}</p>`);
+  <p class="note">${uni?'店依理論排成間距 13.6 km 的三角格子。':'模型每次挑「還沒被服務的人口最多」的地方開店，直到湊不到商閾。'}</p>`);
   bindSeg('l4good',v=>{L4.good=v;render();});
   bindSeg('l4pop',v=>{L4.pop=v;render();});
   bindSeg('l4riv',v=>{L4.river=v==='1';render();});
@@ -1009,7 +1150,8 @@ function soloStores(){const L=LEVELS[SOLO.lv];
 function drawSolo(){
   const L=LEVELS[SOLO.lv], stores=soloStores();
   setDensFill(false,true); riverHL(true); riverOn=true;
-  settleCached(stores,GAME_OPT);
+  const sr=settleCached(stores,GAME_OPT);
+  if(stores.length) fxWant('solo'+SOLO.lv+storeKey(stores),fxOwner(stores,sr.owner,'real'),70);
   const gc=rgb(tok(GOODS[L.good].color)), mc=rgb(tok('--muted'));
   paintMarket(stores,(s,i)=>s.ai?withA(mc,110):withA(gc,i%2?175:130));
   ov.innerHTML=''; labels(ov);
@@ -1023,13 +1165,13 @@ function drawSolo(){
   <div class="levels">${LEVELS.map((x,i)=>`<button type="button" data-lv="${i}" aria-current="${i===SOLO.lv}" class="${SOLO.done.has(i)?'done':''}">第 ${i+1} 關</button>`).join('')}</div>
   <h2>${L.title}</h2>
   <div class="goal">${L.goal}</div>
-  <div class="row"><span class="mk" style="--c:var(${g.color})">${CHAR[L.good]}</span><span>${g.name}（${GRADE[L.good]}商品）｜商閾 <b>${wan(g.thr)}人</b>｜商品圈 <b>${g.range} km</b></span></div>
+  <div class="row"><span class="mk" style="--c:var(${g.color})">${CHAR[L.good]}</span><span>${g.name}｜商閾 <b>${wan(g.thr)}人</b>｜商品圈 <b>${g.range} km</b></span></div>
   ${win?`<div class="banner"><b>過關！</b><br>${L.win}</div>`:`<p>${left>0?`點地圖開店，還可以開 <b class="hl">${left}</b> 家。`:'店都開完了，但還有店撐不下去。點一下你的店可以收掉，換個地方再開。'}</p>`}
   <div class="stores">${mine.map((s,i)=>storeRow(s,`你的${g.name} ${i+1}`)).join('')||'<p class="note">還沒開店。</p>'}</div>
   ${aiAll?`<p class="note">對手：${aiAll} 家，營業中 ${aiOpen} 家${aiOpen<aiAll?'（有對手被你擠倒了）':''}。</p>`:''}
   <p class="note">${L.hint}</p>
   <div class="row"><button class="btn" type="button" id="soloReset">這關重來</button>${SOLO.lv<LEVELS.length-1?`<button class="btn primary" type="button" id="soloNext" ${win?'':'disabled'}>下一關</button>`:''}</div>
-  <p class="note">規則：顧客去「商品圈內最近」的店；顧客數不到商閾的店會倒閉，顧客改去別家。距離以直線計算，過河另加距離。可以用滾輪或雙指放大地圖再點。</p>`);
+  <p class="note">規則：顧客去商品圈內最近的店；不到商閾的店會倒閉。過河另加距離。</p>`);
   document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{SOLO.lv=+b.dataset.lv;SOLO.mine=[];render();});
   $('soloReset').onclick=()=>{SOLO.mine=[];render();};
   if($('soloNext')) $('soloNext').onclick=()=>{SOLO.lv++;SOLO.mine=[];render();};
@@ -1085,7 +1227,7 @@ function drawTeam(){
     side(`
     <div class="eyebrow">分組對戰</div>
     <h2>西貢開店大亨</h2>
-    <p>各組輪流在同一張地圖上開店，搶胡志明市的顧客。對手開的店會分走你的顧客，顧客不到商閾的店會倒閉。</p>
+    <p>各組輪流開店，搶胡志明市的顧客。顧客不到商閾的店會倒閉。</p>
     <div class="ctrl">
       <div><label class="lab">組數</label>${segHTML('tn',[2,3,4,5,6].map(v=>({v,t:v+' 組'})),TEAM.n)}</div>
       <div><label class="lab">每組思考時間</label>${segHTML('ts',[{v:20,t:'20 秒'},{v:30,t:'30 秒'},{v:0,t:'不計時'}],TEAM.sec)}</div>
@@ -1093,8 +1235,8 @@ function drawTeam(){
     <table class="tb"><thead><tr><th>回合</th><th>每組開一家</th><th>商品等級</th><th class="num">商閾</th><th class="num">商品圈</th></tr></thead><tbody>
     ${ROUNDS.map((g,i)=>`<tr><td>${i+1}</td><td><span class="mk" style="--c:var(${GOODS[g].color});width:20px;height:20px;font-size:11px">${CHAR[g]}</span> ${GOODS[g].name}</td><td>${GRADE[g]}</td><td class="num">${wan(GOODS[g].thr)}人</td><td class="num">${GOODS[g].range} km</td></tr>`).join('')}
     </tbody></table>
-    <p><b>計分</b>：營業中的店，顧客剛好等於商閾得 10 分，顧客愈多分數愈高（每家最多 30 分）；倒閉的店 0 分。</p>
-    <p class="note">預估約 ${est} 分鐘。過河要多走：Thủ Đức +2 km、Cần Giờ +6 km。</p>
+    <p><b>計分</b>：顧客剛好等於商閾得 10 分，愈多愈高（每家最多 30 分）；倒閉 0 分。</p>
+    <p class="note">預估約 ${est} 分鐘。過河多走：Thủ Đức +2 km、Cần Giờ +6 km。</p>
     <button class="btn primary" type="button" id="tStart">開始</button>`);
     bindSeg('tn',v=>{TEAM.n=+v;render();}); bindSeg('ts',v=>{TEAM.sec=+v;render();});
     $('tStart').onclick=()=>{Object.assign(TEAM,{phase:'play',r:0,t:0,stores:[],hist:[],paused:false,view:ROUNDS[0]});startTimer();render();};
@@ -1107,6 +1249,7 @@ function drawTeam(){
   ov.innerHTML=''; labels(ov);
   TEAM.stores.filter(s=>s.good!==view).forEach(s=>marker(ov,s.x,s.y,s.good,{c:TEAMS[s.team].c,small:true,dim:true,closed:!s.open}));
   list.forEach(s=>marker(ov,s.x,s.y,s.good,{c:TEAMS[s.team].c,closed:!s.open}));
+  if(list.length&&owners[view]) fxWant('team'+view+storeKey(list),fxOwner(list,owners[view].owner,'real'),70);
   const sc=teamScores(), two=TEAM.n>4?' two':'';
   const viewSeg=segHTML('tv',['sm','hm','med'].map(g=>({v:g,t:GOODS[g].name,c:GOODS[g].color})),view);
   if(TEAM.phase==='end'){
@@ -1156,7 +1299,7 @@ function legend(){
   const k=kind(); let h='';
   if(k==='board') h='';
   else if(k==='plain'&&st.step===0) h=`<span class="k"><span class="sw" style="background:var(--plain-dot)"></span>居民（點越密，人口密度越高）</span><span class="k"><span style="display:inline-block;width:22px;border-top:3px solid var(--g-sm)"></span>商品圈</span><span class="k"><span style="display:inline-block;width:22px;border-top:3px dashed var(--ink)"></span>湊滿商閾的範圍</span>`;
-  else if(k==='plain'&&st.step===2) h=`<span class="k"><span class="sw" style="background:var(--plain-dot)"></span>買得到的居民</span><span class="k"><span class="sw" style="background:var(--bad)"></span>買不到的居民</span><span class="k"><span class="sw" style="background:var(--accent)"></span>甲店的市場區</span><span class="k"><span style="display:inline-block;width:22px;border-top:2px dashed var(--g-sm)"></span>商品圈</span>`;
+  else if(k==='plain'&&st.step===2) h=`<span class="k"><span class="sw" style="background:var(--plain-dot)"></span>買得到的居民</span><span class="k"><span class="sw" style="box-sizing:border-box;border:2.5px solid var(--bad)"></span>買不到的居民</span><span class="k"><span class="sw" style="background:var(--accent)"></span>甲店的市場區</span><span class="k"><span style="display:inline-block;width:22px;border-top:2px dashed var(--g-sm)"></span>商品圈</span>`;
   else if(k==='plain') h=`<span class="k"><span class="sw" style="background:var(--plain-dot)"></span>平均分布的居民</span>${['sm','hm','med'].map(g=>`<span class="k"><span class="mk" style="--c:var(${GOODS[g].color});width:18px;height:18px;font-size:10px">${CHAR[g]}</span>${GOODS[g].name}（${GRADE[g]}）</span>`).join('')}`;
   else {
     const uni=st.mode==='learn'&&st.step===6&&L4.pop==='uni';
@@ -1165,6 +1308,8 @@ function legend(){
     h+=`<span class="k"><span class="sw" style="background:var(--water);border-radius:2px"></span>河流、水域</span>${M.s>=16?`<span class="k"><span style="display:inline-block;width:10px;height:10px;background:var(--ink);transform:rotate(45deg)"></span>地標</span>`:'<span class="note">放大後會顯示地標</span>'}`;
     if(riverOn) h+=`<span class="k"><span style="display:inline-block;width:22px;border-top:3px dashed var(--river)"></span>過河要多走</span>`;
   }
+  if(st.mode==='learn'&&st.step===8) h+=realLegend();
+  if(FX.src) h+=`<span class="k"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink)"></span>走去買東西的顧客</span>`;
   $('legend').innerHTML=h;
 }
 function render(){
@@ -1173,24 +1318,30 @@ function render(){
   cv.style.display=k==='board'?'none':''; ov.style.display=k==='board'?'none':'';
   $('board').hidden=k!=='board'; $('mapctl').hidden=k!=='map'; mapin.style.visibility=k==='board'?'hidden':'';
   mapin.classList.toggle('grab',k==='map');
-  M.rangeMul=1;
+  M.rangeMul=1; FX.next=null; FX.nkey='';
+  if(wantFill()!==M.fill){fit(); return;}
   if(k==='plain'){const pv=plainView(st.step); if(pv.x!==M.V.x||pv.w!==M.V.w||pv.y!==M.V.y){M.V=pv; applyView();}}
   else if(k==='board'||(k==='map'&&M.V.w<G.w*0.05)){M.V={...FULL}; applyView();}
   if(k==='map'&&M.lastKind==='plain'){M.V={...FULL}; applyView();}
   M.lastKind=k;
-  if(st.mode==='learn') [drawP1,drawGrade,drawEntry,drawL2,drawL3,drawL1,drawL4,drawModern][st.step]();
+  if(st.mode==='learn') [drawP1,drawGrade,drawEntry,drawL2,drawL3,drawL1,drawL4,drawModern,drawReal][st.step]();
   else if(st.mode==='solo') drawSolo();
   else drawTeam();
+  fxc.style.display=k==='board'?'none':''; fxApply();
   legend();
   $('foot').hidden=st.mode!=='learn';
   $('dots').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===st.step&&st.mode==='learn'?'step':'false'));
   $('prev').disabled=st.step===0; $('next').disabled=st.step===STEPS.length-1;
 }
 function setMode(m){
+  const was=st.mode;
   st.mode=m; ['mLearn','mSolo','mTeam'].forEach((id,i)=>$(id).setAttribute('aria-pressed',['learn','solo','team'][i]===m));
   lastSide=''; $('side').scrollTop=0; requestAnimationFrame(fit); render();
+  if(st.step===8&&was!==m){ if(m==='learn') realView(); else if(was==='learn') setView(0,0,G.w); }   // 第 9 步自動拉近的畫面不要帶進遊戲
 }
-function go(i){st.step=Math.max(0,Math.min(STEPS.length-1,i)); if(st.step!==2) stopEntry(); if(st.step===3&&!L2.r) L2.r=L2STAGES[L2.stage].r; lastSide=''; $('side').scrollTop=0; render();}
+function go(i){const was=st.step; st.step=Math.max(0,Math.min(STEPS.length-1,i)); if(st.step!==2) stopEntry(); if(st.step===3&&!L2.r) L2.r=L2STAGES[L2.stage].r; lastSide=''; $('side').scrollTop=0; render();
+  // 真實分布對照：店都擠在市區，進這一步先拉近；離開時回到全市
+  if(st.step===8&&was!==8) realView(); else if(was===8&&st.step!==8&&kind()==='map') setView(0,0,G.w);}
 $('dots').innerHTML=STEPS.map((t,i)=>`<button type="button" data-i="${i}" aria-label="${i+1} ${t}">${i+1}<span class="t"> ${t}</span></button>`).join('');
 $('dots').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
 $('prev').onclick=()=>go(st.step-1); $('next').onclick=()=>go(st.step+1);
@@ -1208,6 +1359,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(st.step+1);}
   else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(st.step-1);}
   else if(st.step===3&&/^[1-4]$/.test(e.key)) setL2(+e.key-1);
+  else if(st.step===8&&/^[1-3]$/.test(e.key)){L6.good=['sm','hm','med'][+e.key-1];L6.q=-1;render();}
 });
 // 地圖按鈕
 $('zin').onclick=()=>{const V=M.V; zoomAt(V.x+V.w/2,V.y+V.h/2,1/1.6);};
