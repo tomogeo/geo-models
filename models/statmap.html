@@ -1783,7 +1783,6 @@ document.addEventListener('keydown',e=>{
 function renderAll(){renderTop();const st=pb.scrollTop;renderPanel();pb.scrollTop=S.tab===renderAll.lastTab?st:0;renderAll.lastTab=S.tab;drawMap();}
 try{
   const restored=loadState();
-  if(!restored)S.data.tw.cols=samples('tw');
   renderAll();
   if(restored)toast('已載入這台電腦上次做到一半的地圖',3000);
 }catch(err){
