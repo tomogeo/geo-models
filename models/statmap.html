@@ -371,7 +371,7 @@ function buildIndex(mid){
   INDEX[mid]=m;
 }
 for(const k in GEO)buildIndex(k);
-function matchName(mid,s){if(s==null||String(s).trim()==='')return null;return INDEX[mid][normKey(s)]||null;}
+function matchName(mid,s){if(s==null||String(s).trim()==='')return null;const t=strip(String(s).trim()).replace(/台/g,'臺');const ex=GEO[mid].regions.find(r=>[r.id,r.zh,r.vi].some(k=>k&&strip(k)===t));if(ex)return ex.id;return INDEX[mid][normKey(s)]||null;}
 
 /* ---------- 狀態 ---------- */
 let colSeq=1;
