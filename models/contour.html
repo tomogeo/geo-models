@@ -64,6 +64,24 @@ main{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; min-heigh
 body.m-profile #prof, body.m-types #prof{display:block}
 body.m-types.cmp #v3d{display:none}
 body.m-types.cmp #prof{flex:1 1 auto}
+/* 五大地形：單張＝左邊說明＋剖面（或旋轉 3D），右邊上立體、下等高線 */
+#tinfo{display:none; flex:0 0 auto; padding:14px 18px; font-size:clamp(16px,1.3vw,20px); line-height:1.6}
+#tinfo h2{font-family:var(--serif); font-size:clamp(26px,2.4vw,38px); margin:0 0 4px; line-height:1.2}
+#tinfo h2 small{font-family:var(--sans); font-size:.5em; color:var(--muted); font-weight:700; margin-left:.6em}
+#tinfo p{margin:0}
+#tinfo .tw{margin-top:8px; padding-top:8px; border-top:1px dashed var(--line)}
+#tinfo .lg{display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:10px; font-size:15px; color:var(--muted); align-items:center}
+#tinfo .lg i{display:inline-block; width:1.5em; height:.95em; vertical-align:-.1em; margin-right:4px; border:1px solid rgba(35,39,31,.35)}
+body.m-types:not(.cmp) #tinfo{display:block}
+body.m-types:not(.cmp) #cap{display:none}
+body.m-types:not(.cmp):not(.r3d) #v3d{display:none}
+body.m-types:not(.cmp):not(.r3d) #prof{flex:1 1 auto}
+body.m-types.r3d #prof{display:none}
+body.m-types .mapcol{max-width:52vw}
+body.m-types.cmp main{grid-template-columns:minmax(0,1fr)}
+body.m-types.cmp .mapcol{aspect-ratio:auto; width:100%; max-width:none}
+body.m-types.cmp:not(.cmph) .left{display:none}
+body.m-types.cmph .mapcol{display:none}
 
 #game{display:none; flex:0 0 auto; padding:14px 16px}
 body.m-game #game{display:block}
@@ -135,9 +153,12 @@ body.m-slope #map, body.m-profile #map, body.m-game.pick #map{cursor:crosshair}
   body.m-game #v3d{height:40vh}
   body.m-profile #prof, body.m-types #prof{flex:none; height:280px}
   body.m-types.cmp #prof{height:320px}
+  body.m-types .mapcol{max-width:none}
+  body.m-types.cmp .mapcol{height:calc(100vw + 150px)}
   .opts{margin-left:0}
   .board{gap:5px}
 }
+@media (max-width:559px){ body.m-types.cmp .mapcol{height:calc(230vw + 190px)} }
 </style>
 </head>
 <body class="m-origin">
@@ -167,6 +188,7 @@ body.m-slope #map, body.m-profile #map, body.m-game.pick #map{cursor:crosshair}
   <main>
     <div class="left">
       <section class="card" id="game" aria-live="polite"></section>
+      <section class="card" id="tinfo" aria-live="polite"></section>
       <section class="card" id="v3d" aria-label="3D 地形">
         <canvas id="c3d"></canvas>
         <div class="v3tag" id="v3tag">3D 地形</div>
@@ -241,7 +263,7 @@ const TER={
        const ux=-.7, uy=-.71, ax=x-cx, ay=y-cy, al=ax*ux+ay*uy, pp=ax*uy-ay*ux;
        if(al>0){ const gh=fl+30*sm(.25,.7,al); h=gh+(h-gh)*(1-Math.exp(-sq(pp/.045))*sm(.12,.24,al)); }
        return h;},
-     pline:[[.03,.55],[.97,.5]]},
+     pline:[[.03,.53],[.97,.53]]},
   table:{lf:true, name:'仿林口台地', size:6, max:195, ve:2, bve:3, ivs:[50,25],
      fn:(x,y)=>{
        const u=(x-.5)/.3, v=(y-.48)/.32, a=Math.atan2(v,u);
@@ -262,7 +284,7 @@ const TER={
        const yr=.93+.02*Math.sin(x*8);
        h-=Math.max(0,h-50)*.6*Math.exp(-sq((y-yr)/.03));
        return h;},
-     pline:[[.04,.33],[.96,.6]]},
+     pline:[[.04,.5],[.96,.5]]},
   mount:{lf:true, name:'仿中央山脈', size:12, max:3500, ve:1.4, bve:1, ivs:[200,500],
      fn:(x,y)=>{
        const an=12*Math.PI/180, c=Math.cos(an), s=Math.sin(an), dx=x-.5, dy=y-.5, u=dx*c+dy*s, v=-dx*s+dy*c;
@@ -306,6 +328,8 @@ const TYPES={
     tw:'中央山脈',twd:'臺灣最長的山脈，許多山峰超過 3000 公尺，被稱為「臺灣屋脊」。'}
 };
 const TORDER=['plain','basin','table','hill','mount'];
+/* 立體示意圖的高度放大倍數（課本的立體圖都會放大高度，才看得出起伏） */
+[['plain',8],['basin',3],['table',4],['hill',3],['mount',1]].forEach(([k,v])=>TER[k].cve=v);
 
 function sig(z){return 1/(1+Math.exp(-z));}
 function sq(v){return v*v;}
@@ -434,6 +458,12 @@ let MS=500, dpr=1;
 const tintCache={};
 function tintCanvas(t){
   if(tintCache[t]) return tintCache[t];
+  if(TER[t].lf){ // 五大地形：課本式平塗，一層高度一個顏色，交界清楚
+    const Tt=TER[t], R=480, c=document.createElement('canvas'); c.width=c.height=R;
+    const x=c.getContext('2d'), im=x.createImageData(R,R);
+    for(let i=0;i<R;i++)for(let j=0;j<R;j++){const col=tintLF(hAt(Tt,j/(R-1),i/(R-1))), q=(i*R+j)*4; im.data[q]=col[0]; im.data[q+1]=col[1]; im.data[q+2]=col[2]; im.data[q+3]=255;}
+    x.putImageData(im,0,0); return tintCache[t]=c;
+  }
   const Tt=TER[t], c=document.createElement('canvas'); c.width=c.height=N;
   const x=c.getContext('2d'), im=x.createImageData(N,N);
   const cs=Tt.size*1000/(N-1), ex=Tt.lf?(Tt.bve||1)*2:0, L=[-.5,-.5,.7071], lf0=.7071;
@@ -463,8 +493,8 @@ function drawContours(ctx,Tt,iv,maxLevel,noLabels){
   for(const {L,lines} of cs){
     if(maxLevel!=null && L>maxLevel+0.01) continue;
     const coast=Tt.island&&L===0;
-    ctx.strokeStyle=coast?css('--sea'):brown;
-    ctx.lineWidth=coast?2.4:(L%lblEvery===0?2.1:1.25);
+    ctx.strokeStyle=coast?css('--sea'):(Tt.lf?'rgba(110,69,33,.9)':brown);
+    ctx.lineWidth=coast?2.4:Tt.lf?(STEP.some(st=>st[0]===L)?1.8:1):(L%lblEvery===0?2.1:1.25);
     ctx.lineJoin='round';
     for(const ln of lines) strokeLine(ctx,ln);
   }
@@ -472,7 +502,7 @@ function drawContours(ctx,Tt,iv,maxLevel,noLabels){
   if(noLabels) return;
   // 標高數字：放在等高線最稀疏的位置
   const placed=[];
-  const fs=Math.max(14,Math.round(MS/34));
+  const fs=Tt.lf?Math.max(13,Math.round(MS/36)):Math.max(14,Math.round(MS/34));
   for(const {L,lines} of cs){
     if(maxLevel!=null && L>maxLevel+0.01) continue;
     if(L%lblEvery!==0 || L===0) continue;
@@ -490,8 +520,10 @@ function drawContours(ctx,Tt,iv,maxLevel,noLabels){
       let ang=Math.atan2(b[1]-a[1],b[0]-a[0]); if(ang>Math.PI/2)ang-=Math.PI; if(ang<-Math.PI/2)ang+=Math.PI;
       ctx.save(); ctx.translate(q[0],q[1]); ctx.rotate(ang);
       ctx.font=labelFont(fs,700); const w=ctx.measureText(String(L)).width;
-      ctx.fillStyle='rgba(250,249,243,.95)'; ctx.fillRect(-w/2-3,-fs*.62,w+6,fs*1.24);
-      ctx.fillStyle=css('--brown-2'); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(L),0,1);
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      if(Tt.lf){ ctx.lineJoin='round'; ctx.lineWidth=Math.max(3,fs*.34); ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.strokeText(String(L),0,1); }
+      else { ctx.fillStyle='rgba(250,249,243,.95)'; ctx.fillRect(-w/2-3,-fs*.62,w+6,fs*1.24); }
+      ctx.fillStyle=css('--brown-2'); ctx.fillText(String(L),0,1);
       ctx.restore(); placed.push(q);
     }
   }
@@ -547,8 +579,18 @@ function drawMap(){
   const Tt=T(), ctx=mctx, r=mapC.getBoundingClientRect();
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,r.width,r.height);
-  const ox=(r.width-MS)/2, oy=(r.height-MS)/2; ctx.translate(ox,oy);
-  if(S.mode==='types' && !S.ttype){ drawCompare(ctx); ctx.setTransform(1,0,0,1,0,0); return; }
+  if(S.mode==='types' && !S.ttype){ drawCompare(ctx,r.width,r.height); ctx.setTransform(1,0,0,1,0,0); return; }
+  let blk=null;
+  if(S.mode==='types'){ // 上：沿 A–B 切開的立體圖；下：等高線圖
+    const g=cutGeom(Tt), fs=Math.max(14,Math.round(r.width/30));
+    MS=Math.max(50,Math.min(r.width-4,(r.height-fs*1.8-4)/(1+g.Bh)));
+    MOX=(r.width-MS)/2; const top=(r.height-MS*(1+g.Bh)+fs*1.8)/2; MOY=top+MS*g.Bh;
+    blk=cutBlockImage(S.t,MS);
+    ctx.font=labelFont(fs,700); ctx.fillStyle=css('--muted'); ctx.textAlign='left'; ctx.textBaseline='bottom';
+    ctx.fillText(`立體示意圖：沿 A–B 切開（高度放大 ${Tt.cve||1} 倍）`,MOX,MOY-blk.h-2);
+    ctx.drawImage(blk.c,MOX,MOY-blk.h,blk.c.width/dpr,blk.c.height/dpr);
+  } else { MS=Math.max(50,Math.min(r.width,r.height)); MOX=(r.width-MS)/2; MOY=(r.height-MS)/2; }
+  ctx.translate(MOX,MOY);
   ctx.save(); ctx.beginPath(); ctx.rect(0,0,MS,MS); ctx.clip();
   ctx.fillStyle='#F7F5EC'; ctx.fillRect(0,0,MS,MS);
   if(S.tintOn){ctx.imageSmoothingEnabled=true; ctx.globalAlpha=Tt.island||Tt.lf?1:.9; ctx.drawImage(tintCanvas(S.t),0,0,MS,MS); ctx.globalAlpha=1;}
@@ -564,11 +606,66 @@ function drawMap(){
     for(const ln of contourAt(Tt,S.water.lv,true)) strokeLine(ctx,ln);
   }
   drawDecor(ctx,Tt);
-  if(Tt.lf && S.tintOn) drawLegend(ctx,MS*.018,MS*.018,Math.max(13,Math.round(MS/44)),false);
+  if(Tt.lf && S.tintOn && S.mode!=='types') drawLegend(ctx,MS*.018,MS*.018,Math.max(13,Math.round(MS/44)),false);
   overlay2D[S.mode] && overlay2D[S.mode](ctx,Tt);
   ctx.restore();
   ctx.strokeStyle=css('--line'); ctx.lineWidth=1.5; ctx.strokeRect(.75,.75,MS-1.5,MS-1.5);
+  if(blk) drawDrops(ctx,Tt,MS,S.iv,blk);
   ctx.setTransform(1,0,0,1,0,0);
+}
+/* ---------- 立體對照：沿剖面線（水平）切開的立體圖，下方對齊等高線圖 ---------- */
+let MOX=0, MOY=0;
+const CUT={D:.4, T:.05, gap:.025};
+function cutRise(Tt,h){return Math.max(0,h)/1000/Tt.size*(Tt.cve||1);}
+function cutGeom(Tt){const yc=Tt.pline[0][1], rm=cutRise(Tt,Tt.max), Yc0=yc*CUT.D+rm; return {yc,rm,Yc0,Bh:Yc0+CUT.T+CUT.gap};}
+const cutCache={};
+function cutBlockImage(k,w){
+  const key=k+'@'+Math.round(w)+'@'+dpr; if(cutCache[key]) return cutCache[key];
+  const Tt=TER[k], g=cutGeom(Tt), hh=(g.Yc0+CUT.T)*w, c=document.createElement('canvas');
+  c.width=Math.ceil(w*dpr); c.height=Math.ceil(hh*dpr)+1; const x=c.getContext('2d'); x.scale(dpr,dpr);
+  const PX=u=>u*w, PY=(v,h)=>(g.Yc0-(g.yc-v)*CUT.D-cutRise(Tt,h))*w;
+  const nx=Math.max(40,Math.round(w/1.6)), ny=Math.max(10,Math.round(nx*g.yc*CUT.D*2.2));
+  x.lineJoin='round';
+  for(let r=0;r<ny;r++){ const v0=g.yc*r/ny, v1=g.yc*(r+1)/ny;
+    for(let q=0;q<nx;q++){ const u0=q/nx, u1=(q+1)/nx;
+      const a=hAt(Tt,u0,v0), b=hAt(Tt,u1,v0), cc=hAt(Tt,u1,v1), d=hAt(Tt,u0,v1), hm=(a+b+cc+d)/4;
+      const sx=(cutRise(Tt,b)+cutRise(Tt,cc)-cutRise(Tt,a)-cutRise(Tt,d))/2/(u1-u0), sy=(cutRise(Tt,d)+cutRise(Tt,cc)-cutRise(Tt,a)-cutRise(Tt,b))/2/(v1-v0)/CUT.D;
+      const f=1+Math.max(-.14,Math.min(.14,-.55*sx+.4*sy));
+      const col=tintLF(hm).map(v=>Math.round(Math.max(0,Math.min(255,v*f)))), st=`rgb(${col.join(',')})`;
+      x.fillStyle=st; x.strokeStyle=st; x.lineWidth=.6; x.beginPath();
+      x.moveTo(PX(u0),PY(v0,a)); x.lineTo(PX(u1),PY(v0,b)); x.lineTo(PX(u1),PY(v1,cc)); x.lineTo(PX(u0),PY(v1,d)); x.closePath(); x.fill(); x.stroke(); } }
+  // 立體圖上的等高線與河流
+  x.strokeStyle='rgba(95,60,30,.5)'; x.lineWidth=.8;
+  for(const {L,lines} of contours(Tt,Tt.ivs[0])){ x.beginPath();
+    for(const ln of lines) for(let i=1;i<ln.length;i++){const p0=ln[i-1], p1=ln[i]; if(p0[1]>g.yc||p1[1]>g.yc) continue; x.moveTo(PX(p0[0]),PY(p0[1],L)); x.lineTo(PX(p1[0]),PY(p1[1],L));}
+    x.stroke(); }
+  if(Tt.rivers){ x.strokeStyle=css('--sea'); x.lineWidth=2; x.lineCap='round'; x.beginPath();
+    for(const rv of Tt.rivers){ let on=false; for(const p of rv){ if(p[1]>g.yc){on=false; continue;} const X=PX(p[0]), Y=PY(p[1],hAt(Tt,p[0],p[1])); on?x.lineTo(X,Y):x.moveTo(X,Y); on=true; } }
+    x.stroke(); }
+  // 切面（土層）
+  const n=200, base=(g.Yc0+CUT.T)*w;
+  x.beginPath(); x.moveTo(0,base); for(let i=0;i<=n;i++) x.lineTo(PX(i/n),PY(g.yc,hAt(Tt,i/n,g.yc))); x.lineTo(w,base); x.closePath();
+  x.fillStyle='#CDAE86'; x.fill();
+  x.save(); x.clip(); x.strokeStyle='rgba(120,85,50,.22)'; x.lineWidth=1;
+  for(let y=g.Yc0*w-cutRise(Tt,Tt.max)*w; y<base; y+=Math.max(6,w/60)){x.beginPath(); x.moveTo(0,y); x.lineTo(w,y); x.stroke();}
+  x.restore();
+  x.beginPath(); for(let i=0;i<=n;i++){const X=PX(i/n), Y=PY(g.yc,hAt(Tt,i/n,g.yc)); i?x.lineTo(X,Y):x.moveTo(X,Y);}
+  x.strokeStyle=css('--accent'); x.lineWidth=2.2; x.stroke();
+  x.strokeStyle='rgba(90,60,30,.55)'; x.lineWidth=1; x.beginPath();
+  x.moveTo(.5,PY(g.yc,hAt(Tt,0,g.yc))); x.lineTo(.5,base-.5); x.lineTo(w-.5,base-.5); x.lineTo(w-.5,PY(g.yc,hAt(Tt,1,g.yc))); x.stroke();
+  for(const q in cutCache) if(q.startsWith(k+'@')) delete cutCache[q];
+  return cutCache[key]={c,h:hh,g,w};
+}
+/* 虛線：切面上和每條等高線同高的點，往下對到等高線圖的 A–B 線（ctx 已移到地圖左上角） */
+function drawDrops(ctx,Tt,w,iv,blk){
+  const g=blk.g, yMap=g.yc*w, y0=-blk.h, lv=levelsOf(Tt,iv), n=600, dot=Math.max(2.2,w/170);
+  ctx.save(); ctx.setLineDash([Math.max(3,w/120),Math.max(3,w/120)]); ctx.lineWidth=1; ctx.strokeStyle='rgba(50,50,50,.6)';
+  const pts=[]; let prev=hAt(Tt,0,g.yc);
+  for(let i=1;i<=n;i++){const u=i/n, h=hAt(Tt,u,g.yc); for(const L of lv) if((prev<L)!==(h<L)){const uu=u-(1/n)*(h-L)/(h-prev); pts.push([uu*w,y0+(g.Yc0-cutRise(Tt,L))*w]);} prev=h;}
+  for(const [X,Y] of pts){ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(X,yMap); ctx.stroke();}
+  ctx.setLineDash([]); ctx.fillStyle=css('--accent'); ctx.strokeStyle='#fff'; ctx.lineWidth=1.2;
+  for(const [X,Y] of pts){ctx.beginPath(); ctx.arc(X,Y,dot,0,7); ctx.fill(); ctx.stroke();}
+  ctx.restore();
 }
 /* 分層設色圖例（vert=false：小方塊直排在左上角） */
 function drawLegend(ctx,x,y,fs,big){
@@ -583,32 +680,49 @@ function drawLegend(ctx,x,y,fs,big){
     ctx.fillStyle='#23271f'; ctx.fillText(st[2],x+fs*.5+sw+fs*.45,yy+rh*.42);});
   return [w,h];
 }
-/* 五張比一比：五張小地圖並排，各用自己的等高距 */
-function drawCompare(ctx){
-  const full=MS, pad=full*.02, cell=(full-pad*4)/3, txt=Math.max(15,Math.round(full/34)), rowH=cell+txt*2.9;
-  const top=(full-rowH*2)/2;
-  ctx.fillStyle=css('--panel'); ctx.fillRect(0,0,full,full);
+/* 五張比一比：每種地形一欄，上面沿 A–B 切開的立體圖、下面等高線圖，虛線上下對應 */
+function drawCompare(ctx,W,H){
+  const cols=W>=900?5:W>=560?3:2, rows=Math.ceil(5/cols), txt=Math.max(15,Math.min(20,Math.round(W/70)));
+  const Bmax=Math.max(...TORDER.map(k=>cutGeom(TER[k]).Bh)), legH=txt*(W<700?3.8:2.2), lab=txt*2.9, pad=Math.max(10,W/90);
+  let cw=(W-pad*(cols+1))/cols; cw=Math.min(cw,((H-legH)/rows-lab)/(1+Bmax));
+  const cellH=cw*(1+Bmax)+lab, gx=(W-cw*cols)/(cols+1), top=Math.max(0,(H-legH-cellH*rows)/2);
+  ctx.fillStyle=css('--panel'); ctx.fillRect(0,0,W,H);
+  const keep=MS;
   TORDER.forEach((k,i)=>{
-    const Tt=TER[k], row=i<3?0:1, col=row?i-3:i, x0=pad+(cell+pad)*col, y0=top+row*rowH;
-    ctx.save(); ctx.translate(x0,y0);
-    const keep=MS; MS=cell;
-    ctx.save(); ctx.beginPath(); ctx.rect(0,0,cell,cell); ctx.clip();
-    ctx.fillStyle='#F7F5EC'; ctx.fillRect(0,0,cell,cell);
-    ctx.drawImage(tintCanvas(k),0,0,cell,cell);
+    const Tt=TER[k], row=Math.floor(i/cols), col=i%cols, inRow=Math.min(cols,5-row*cols), off=(cols-inRow)*(cw+gx)/2;
+    const x0=gx+off+col*(cw+gx), mapTop=top+row*cellH+cw*Bmax, blk=cutBlockImage(k,cw);
+    ctx.drawImage(blk.c,x0,mapTop-blk.h,blk.c.width/dpr,blk.c.height/dpr);
+    ctx.save(); ctx.translate(x0,mapTop);
+    MS=cw;
+    ctx.save(); ctx.beginPath(); ctx.rect(0,0,cw,cw); ctx.clip();
+    ctx.drawImage(tintCanvas(k),0,0,cw,cw);
     drawContours(ctx,Tt,Tt.ivs[0],null,true);
-    ctx.restore(); MS=keep;
-    ctx.strokeStyle=css('--line'); ctx.lineWidth=1.5; ctx.strokeRect(.75,.75,cell-1.5,cell-1.5);
+    const yc=Tt.pline[0][1]*cw; ctx.strokeStyle=css('--accent'); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,yc); ctx.lineTo(cw,yc); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle=css('--line'); ctx.lineWidth=1.5; ctx.strokeRect(.75,.75,cw-1.5,cw-1.5);
+    drawDrops(ctx,Tt,cw,Tt.ivs[0],blk);
     ctx.textAlign='center'; ctx.textBaseline='top';
-    ctx.font=labelFont(txt,900); ctx.fillStyle=css(TYPES[k].c); ctx.fillText(TYPES[k].n,cell/2,cell+txt*.35);
-    ctx.font=labelFont(Math.round(txt*.86),500); ctx.fillStyle=css('--muted');
-    ctx.fillText(`等高距 ${Tt.ivs[0]} 公尺`,cell/2,cell+txt*1.55);
+    ctx.font=labelFont(txt*1.1,900); ctx.fillStyle=css(TYPES[k].c); ctx.fillText(TYPES[k].n,cw/2,cw+txt*.3);
+    ctx.font=labelFont(Math.round(txt*.82),500); ctx.fillStyle=css('--muted'); ctx.fillText(`等高距 ${Tt.ivs[0]} 公尺・高度放大 ${Tt.cve||1} 倍`,cw/2,cw+txt*1.65);
     ctx.restore();
   });
-  const lfs=Math.max(13,Math.round(cell/11.5)), lx=pad+(cell+pad)*2, ly=top+rowH;
-  drawLegend(ctx,lx+(cell-lfs*7.2)/2,ly+(cell-(lfs*1.45*STEP.length+lfs*2.1))/2,lfs,true);
+  MS=keep;
+  // 圖例：放在最下面，太窄就分兩排
+  const sw=txt*1.3, lfont=labelFont(Math.round(txt*.85),600), hfont=labelFont(Math.round(txt*.85),800);
+  ctx.font=lfont; const iw=st=>sw+txt*.4+ctx.measureText(st[2]).width+txt;
+  ctx.font=hfont; const head=ctx.measureText('海拔（公尺）').width+txt; ctx.font=lfont;
+  const one=head+STEP.reduce((t,st)=>t+iw(st),0);
+  const rowsL=one<=W-10?[STEP]:[STEP.slice(0,3),STEP.slice(3)];
+  ctx.textBaseline='middle'; ctx.textAlign='left';
+  rowsL.forEach((items,ri)=>{
+    const wsum=(ri===0?head:0)+items.reduce((t,st)=>t+iw(st),0)-txt;
+    let lx=(W-wsum)/2; const ly=H-legH/2-(rowsL.length-1-ri)*txt*1.5+(rowsL.length>1?txt*.4:0);
+    if(ri===0){ctx.font=hfont; ctx.fillStyle=css('--ink'); ctx.fillText('海拔（公尺）',lx,ly); lx+=head; ctx.font=lfont;}
+    for(const st of items){ctx.fillStyle=`rgb(${st[1].join(',')})`; ctx.fillRect(lx,ly-txt*.45,sw,txt*.9); ctx.strokeStyle='rgba(35,39,31,.4)'; ctx.strokeRect(lx,ly-txt*.45,sw,txt*.9); lx+=sw+txt*.4; ctx.fillStyle=css('--ink'); ctx.fillText(st[2],lx,ly); lx+=ctx.measureText(st[2]).width+txt;}
+  });
 }
 function mapToUnit(e){
-  const r=mapC.getBoundingClientRect(), ox=(r.width-MS)/2, oy=(r.height-MS)/2;
+  const r=mapC.getBoundingClientRect(), ox=MOX, oy=MOY;
   return [(e.clientX-r.left-ox)/MS,(e.clientY-r.top-oy)/MS];
 }
 
@@ -973,7 +1087,10 @@ function setupMode(){
   if(S.mode!=='types'&&S.mode!=='game'&&T().lf) setTerrain('A');
   if(S.mode==='landform'&&!T().f) setTerrain('A');
   const m=S.mode, Tt=T();
-  document.body.className='m-'+m+(m==='types'&&!S.ttype?' cmp':'');
+  if(m!=='types'){S.r3d=false; S.cmpH=false;}
+  if(S.ttype) S.cmpH=false; else S.r3d=false;
+  document.body.className='m-'+m+(m==='types'&&!S.ttype?' cmp':'')+(m==='types'&&S.r3d?' r3d':'')+(m==='types'&&S.cmpH?' cmph':'');
+  document.querySelector('.mapcol').style.aspectRatio=(m==='types'&&S.ttype)?`1 / ${(1+cutGeom(Tt).Bh+.07).toFixed(3)}`:'';
   $('terr').style.display=$('terrLbl').style.display=(m==='types')?'none':''; S.water.playing=false; S.water.done=true; setWaterPlane(0);
   document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   $('opts').style.visibility=m==='game'||(m==='types'&&!S.ttype)?'hidden':'visible';
@@ -1008,10 +1125,15 @@ function setupMode(){
     build3DLines();
     const y=S.ttype&&TYPES[S.ttype];
     if(y){ S.prof={a:Tt.pline[0],b:Tt.pline[1],step:4,drag:false};
-      setCap(`<b style="color:var(${y.c})">${y.n}</b>（等高距 ${S.iv} 公尺）：${y.d}<br><span class="tw">臺灣實例｜<b style="color:var(${y.c})">${y.tw}</b>：${y.twd}這張是依它的特徵畫的示意地圖。</span>`);
+      setCap(`<b style="color:var(${y.c})">${y.n}</b>：${y.d}`);
+      $('tinfo').innerHTML=`<h2 style="color:var(${y.c})">${y.n}<small>等高距 ${S.iv} 公尺</small></h2><p>${y.d}</p><p class="tw">臺灣實例｜<b style="color:var(${y.c})">${y.tw}</b>：${y.twd}右邊是依它的特徵畫的示意圖。</p>`
+        +`<div class="lg"><b style="color:var(--ink)">海拔（公尺）</b>${STEP.map(st=>`<span><i style="background:rgb(${st[1].join(',')})"></i>${st[2]}</span>`).join('')}</div>`;
       camTo(.35,.9,19,900); }
-    else setCap('五種地形的等高線地圖並排比一比：哪一種等高線<b>最密</b>？哪一種<b>幾乎沒有</b>等高線？左邊的剖面用同一把高度尺，看看誰最高、誰最平。點下面的按鈕，<b>一次看一種</b>。');
-    ctl.innerHTML=TORDER.map(k=>`<button class="fbtn" data-y="${k}" style="--c:var(${TYPES[k].c})" aria-pressed="${S.ttype===k}">${TYPES[k].n}</button>`).join('')+`<button class="btn" data-y="all" aria-pressed="${!S.ttype}">五張比一比</button>`;
+    else setCap(S.cmpH?'五種地形放在<b>同一把高度尺</b>上比：誰最高、誰最平？':'五種地形並排比一比：上面是沿紅線切開的立體圖，下面是等高線圖。哪一種等高線<b>最密</b>？哪一種<b>幾乎沒有</b>？');
+    ctl.innerHTML=TORDER.map(k=>`<button class="fbtn" data-y="${k}" style="--c:var(${TYPES[k].c})" aria-pressed="${S.ttype===k}">${TYPES[k].n}</button>`).join('')+`<button class="btn" data-y="all" aria-pressed="${!S.ttype}">五張比一比</button>`
+      +(S.ttype?`<button class="btn" id="b3d" aria-pressed="${!!S.r3d}">旋轉 3D</button>`:`<button class="btn" id="bcmpH" aria-pressed="${!!S.cmpH}">高度比一比</button>`);
+    if($('b3d')) $('b3d').onclick=()=>{S.r3d=!S.r3d; setupMode();};
+    if($('bcmpH')) $('bcmpH').onclick=()=>{S.cmpH=!S.cmpH; setupMode();};
     ctl.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{ const k=b.dataset.y==='all'?null:b.dataset.y; if(k===S.ttype) return; S.ttype=k; if(k){ S.iv=TER[k].ivs[0]; setTerrain(k); buildIvl(); } setupMode(); });
   }
   if(m==='profile'){
