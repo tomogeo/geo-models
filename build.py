@@ -70,6 +70,42 @@ if missing:
     print(f'提醒：有 {len(missing)} 個字不在自帶字型裡（會用電腦內建字型顯示），可執行 python3 fonts.py 更新：', ''.join(sorted(missing))[:60])
 
 
+# 一致性檢查：只提醒、不擋組裝（規則寫在 CLAUDE.md 規格一、規格二）
+MODE_OLD = re.compile(r'''[>'"](講解步驟|挑戰模式|個人挑戰|上機)[<'"]|>挑戰：''')
+SMALL_FONT = re.compile(r'font-size:\s*([0-9]|1[0-3])(\.\d+)?px')
+notes = []
+for m in reg['models']:
+    i, src = m['id'], open(f"models/{m['id']}.html", encoding='utf-8').read()
+    keys = re.sub(r'<[^>]+>', '', m['keys'])
+    if re.search(r'步驟 ?1 ?\S+ ?→', keys) or len(keys) > 50:
+        notes.append(f'{i}：快捷鍵欄只寫按鍵（{len(keys)} 字，上限 50），步驟寫在「上課建議」')
+    if len(m['desc']) > 60:
+        notes.append(f'{i}：首頁說明 {len(m["desc"])} 字，建議 60 字內')
+    if len(m['source']) > 100:
+        notes.append(f'{i}：資料來源 {len(m["source"])} 字，建議 100 字內（完整來源寫在模型裡）')
+    if not 2 <= len(m['goals']) <= 4:
+        notes.append(f'{i}：學習重點 {len(m["goals"])} 點，規格是 2～4 點')
+    if not 3 <= len(m['steps']) <= 5:
+        notes.append(f'{i}：上課建議 {len(m["steps"])} 步，規格是 3～5 步')
+    page_title = re.search(r'<title>([^<]*)</title>', src).group(1)
+    if page_title not in (m['title'], m['title'].split('：')[0]):
+        notes.append(f'{i}：模型標題「{page_title}」和首頁「{m["title"]}」不一致')
+    old = MODE_OLD.search(src)
+    if old:
+        name = old.group(0).strip('><\'"')
+        notes.append(f'{i}：模式名稱「{name}」，統一用 講解／練習／挑戰／分組對戰')
+    key_code = ''.join(src[k:k + 1500] for k in [x.start() for x in re.finditer(r"addEventListener\(['\"]keydown", src)])
+    if 'ArrowRight' in key_code and not re.search(r'''['"][rR]['"]''', key_code):
+        notes.append(f'{i}：有上一步／下一步，但按 R 不會重來')
+    small = len(SMALL_FONT.findall(src))
+    if small >= 8:
+        notes.append(f'{i}：有 {small} 處字級小於 14px，投影時可能看不清楚')
+if notes:
+    print(f'一致性提醒（{len(notes)} 項，不影響組裝）：')
+    for n in notes:
+        print('  ・' + n)
+
+
 t = open('template.html', encoding='utf-8').read()
 
 online = t.replace('__REGISTRY__', safe(reg)).replace('__PAYLOAD__', 'null')
