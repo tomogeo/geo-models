@@ -61,7 +61,9 @@ main{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; min-heigh
 
 #prof{flex:0 0 40%; display:none}
 #prof canvas{display:block; width:100%; height:100%}
-body.m-profile #prof{display:block}
+body.m-profile #prof, body.m-types #prof{display:block}
+body.m-types.cmp #v3d{display:none}
+body.m-types.cmp #prof{flex:1 1 auto}
 
 #game{display:none; flex:0 0 auto; padding:14px 16px}
 body.m-game #game{display:block}
@@ -78,7 +80,7 @@ body.m-slope #map, body.m-profile #map, body.m-game.pick #map{cursor:crosshair}
 #cap .tw{display:block; margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); color:var(--ink)}
 #ctl{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
 .btn{border:2px solid var(--ink); background:transparent; border-radius:7px; padding:.45em 1.05em; font-size:clamp(15px,1.2vw,19px); font-weight:700; white-space:nowrap}
-.btn.primary{background:var(--ink); color:var(--paper)}
+.btn.primary, .btn[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
 .btn:disabled{opacity:.35; cursor:default}
 .range{display:flex; align-items:center; gap:10px; font-weight:700; font-size:clamp(15px,1.2vw,19px); font-variant-numeric:tabular-nums}
 .range input{width:clamp(140px,16vw,260px); accent-color:var(--valley)}
@@ -131,7 +133,8 @@ body.m-slope #map, body.m-profile #map, body.m-game.pick #map{cursor:crosshair}
   .mapcol{height:auto; width:100%; max-width:none; order:-1}
   #v3d{flex:none; height:52vh; min-height:280px}
   body.m-game #v3d{height:40vh}
-  body.m-profile #prof{flex:none; height:280px}
+  body.m-profile #prof, body.m-types #prof{flex:none; height:280px}
+  body.m-types.cmp #prof{height:320px}
   .opts{margin-left:0}
   .board{gap:5px}
 }
@@ -154,7 +157,6 @@ body.m-slope #map, body.m-profile #map, body.m-game.pick #map{cursor:crosshair}
       <div class="seg" id="terr">
         <button data-t="A" aria-pressed="true">練習 A</button>
         <button data-t="B" aria-pressed="false">練習 B</button>
-        <button data-t="C" aria-pressed="false">五大地形區</button>
         <button data-t="G" aria-pressed="false">仿龜山島</button>
       </div>
       <span class="lbl">等高距</span>
@@ -215,22 +217,64 @@ const TER={
         valley:[[.41,.47],[.37,.53],[.32,.59],[.27,.66],[.22,.73]],
         cliff:[[.63,.685],[.70,.652],[.77,.622]]},
      slope:{A:[.52,.47],B:[.80,.33]}, pline:[[.14,.2],[.9,.84]]},
-  C:{name:'五大地形示範區', size:24, max:3000, ve:3, ivs:[100,200],
+  /* ===== 五大地形：五張分開的示意地圖（依臺灣實例的特徵繪製，不是真實地圖） ===== */
+  plain:{lf:true, name:'仿嘉南平原', size:8, max:50, ve:4, bve:6, ivs:[10,20], names:[['海',.03,.3]],
      fn:(x,y)=>{
-       const g=(a,cx,cy,sa,sb,ang)=>{const c=Math.cos((ang||0)*Math.PI/180), s=Math.sin((ang||0)*Math.PI/180), u=(x-cx)*c+(y-cy)*s, v=-(x-cx)*s+(y-cy)*c; return a*Math.exp(-(u*u/(2*sa*sa)+v*v/(2*sb*sb)));};
-       let h=15+70*(1-y)*(1-y);
-       for(const p of [[1900,.72,.12,.16,.07,-25],[2300,.86,.2,.1,.08,0],[1500,.60,.08,.08,.06,0],[1400,.94,.36,.07,.1,0],[900,.78,.3,.1,.05,-30]]) h+=g(...p);
-       for(const p of [[380,.10,.14,.05,.05],[450,.22,.09,.05,.04],[330,.18,.27,.05,.05],[420,.34,.18,.05,.05],[300,.06,.32,.04,.05],[350,.30,.33,.05,.04],[260,.44,.28,.04,.04]]) h+=g(...p);
-       // 盆地：中間是平坦的盆底，四周是高低不一的山丘（像臺北盆地），不是一圈一樣高的火山口
-       const bx=.64, by=.58, d=Math.hypot(x-bx,(y-by)/.92), an=Math.atan2(y-by,x-bx);
-       h+=sig((d-.098)/.011)*sig((.215-d)/.028)*(420+120*Math.sin(an*3+.6)+90*Math.sin(an*5+1.9));
-       for(const [t,r,a] of [[-2.2,.152,330],[-1.1,.16,420],[.1,.155,300],[1.2,.15,260],[2.4,.155,280],[3,.16,240]]) h+=g(a,bx+r*Math.cos(t),by+r*.92*Math.sin(t),.03,.03);
-       const d2=Math.hypot(x-.24,(y-.62)/.8);
-       h+=(330+40*(.62-y))*sig((.11-d2)/.007);
+       const cx=.06+.01*Math.sin(y*11), xs=Math.max(0,(x-cx)/(1-cx));
+       let h=1+49*Math.pow(xs,1.1);
+       const yr=.58+.09*Math.sin(x*7+.4);
+       h-=(1+2.5*xs)*Math.exp(-sq((y-yr)/.03));
+       const yr2=.2+.04*Math.sin(x*8+2);
+       h-=(.8+2*xs)*Math.exp(-sq((y-yr2)/.025))*sm(.3,.45,x);
+       return x<cx?-6:Math.max(.5,h);},
+     pline:[[.07,.38],[.97,.38]]},
+  basin:{lf:true, name:'仿臺北盆地', size:16, max:1100, ve:2, bve:2, ivs:[100,200],
+     fn:(x,y)=>{
+       const cx=.52, cy=.53, d=Math.hypot(x-cx,(y-cy)/.92), an=Math.atan2(y-cy,x-cx);
+       let rim=700+120*Math.sin(2*an+1)+60*Math.sin(3*an);
+       for(const [a,amp] of [[-1.9,260],[-.8,300],[.4,180],[1.5,220],[2.6,160],[3.4,140]]){
+         const da=Math.atan2(Math.sin(an-a),Math.cos(an-a)); rim+=amp*Math.exp(-sq(da/.32)); }
+       const fl=20;
+       const up=sm(.2,.4,d), out=1-.3*sm(.45,.75,d);
+       let h=fl+(rim*out-fl)*up;
+       // 河流出口：往西北方的缺口
+       const ux=-.7, uy=-.71, ax=x-cx, ay=y-cy, al=ax*ux+ay*uy, pp=ax*uy-ay*ux;
+       if(al>0){ const gh=fl+30*sm(.25,.7,al); h=gh+(h-gh)*(1-Math.exp(-sq(pp/.045))*sm(.12,.24,al)); }
        return h;},
-     types:{plain:{c:[.36,.87],rx:.26,ry:.085,rot:0}, basin:{c:[.64,.58],rx:.19,ry:.175,rot:0}, table:{c:[.24,.62],rx:.125,ry:.1,rot:0},
-            hill:{c:[.23,.2],rx:.21,ry:.14,rot:0}, mount:{c:[.79,.2],rx:.2,ry:.14,rot:-25}},
-     slope:{A:[.72,.27],B:[.40,.86]}, pline:[[.03,.645],[.97,.54]]},
+     pline:[[.03,.55],[.97,.5]]},
+  table:{lf:true, name:'仿林口台地', size:6, max:195, ve:2, bve:3, ivs:[50,25],
+     fn:(x,y)=>{
+       const u=(x-.5)/.3, v=(y-.48)/.32, a=Math.atan2(v,u);
+       const d=Math.pow(Math.pow(Math.abs(u),4)+Math.pow(Math.abs(v),4),.25)*(1+.025*Math.sin(5*a+.7));
+       const inside=1/(1+Math.exp(-(1-d)/.04));
+       const top=180+15*sm(-1,1,u);
+       let low=12+14*sm(0,1,x)-4*sm(.6,1,y);
+       const yr=.9+.02*Math.sin(x*9);
+       low-=5*Math.exp(-sq((y-yr)/.02));
+       return low+(top-low)*inside;},
+     pline:[[.04,.48],[.96,.48]]},
+  hill:{lf:true, name:'仿竹苗丘陵', size:6, max:500, ve:2, bve:2, ivs:[50,100],
+     fn:(x,y)=>{
+       let h=60+30*(1-y);
+       for(const [px,py,a,sx,sy] of [[.2,.24,380,.085,.075],[.5,.17,300,.075,.07],[.8,.28,420,.08,.09],[.34,.52,470,.095,.085],
+                                    [.67,.56,350,.085,.075],[.13,.68,250,.07,.07],[.88,.7,290,.07,.075],[.5,.8,200,.08,.06],[.53,.41,170,.08,.065]])
+         h+=a*Math.exp(-(sq((x-px)/sx)+sq((y-py)/sy))/2);
+       const yr=.93+.02*Math.sin(x*8);
+       h-=Math.max(0,h-50)*.6*Math.exp(-sq((y-yr)/.03));
+       return h;},
+     pline:[[.04,.33],[.96,.6]]},
+  mount:{lf:true, name:'仿中央山脈', size:12, max:3500, ve:1.4, bve:1, ivs:[200,500],
+     fn:(x,y)=>{
+       const an=12*Math.PI/180, c=Math.cos(an), s=Math.sin(an), dx=x-.5, dy=y-.5, u=dx*c+dy*s, v=-dx*s+dy*c;
+       const crest=3050+380*Math.sin(v*6.5+.6)+120*Math.sin(v*15);
+       const au=Math.abs(u), side=u>0?1:-1;
+       let h=1150+(crest-1150)*Math.pow(Math.max(0,1-au/.46),1.35);
+       // 支稜和山谷：從主稜往兩側斜斜伸出
+       const ph=(v-.5*au+(side>0?.08:0))/.24*Math.PI;
+       h+=120*sm(.03,.12,au);
+       h-=(380+90*Math.sin(v*7+side))*Math.exp(-sq(Math.sin(ph)/.42))*sm(.04,.16,au)*Math.max(0,1-au/.6);
+       return Math.max(1100,h);},
+     pline:[[.03,.5],[.97,.5]]},
   G:{name:'仿龜山島', size:4.2, base:-120, max:401, island:true,
      g:[[480,.44,.50,.20,.11,-4],[160,.40,.47,.06,.05,0],[230,.80,.52,.07,.06,0],[160,.18,.58,.12,.04,-12]],
      cliff:[[.2,.612,.7,.615,1.08,.009]],
@@ -250,22 +294,28 @@ const FEAT={
 };
 const FORDER=['peak','saddle','ridge','valley','cliff'];
 const TYPES={
-  plain:{n:'平原',c:'--t-plain',d:'地勢<b>低平</b>、海拔低。等高線<b>很少又很稀疏</b>，大多在最低的等高線以下。',
-    tw:'嘉南平原',twd:'臺灣面積最大的平原，地勢低平，是重要的農業區。'},
-  basin:{n:'盆地',c:'--t-basin',d:'<b>四周高、中間低平</b>。盆底平坦、幾乎沒有等高線，四周的山丘把它圍起來：<b>外圈數字大、中間數字小</b>。',
-    tw:'臺北盆地',twd:'四周有山地、丘陵和台地圍繞，盆底低平，淡水河從盆地流過。'},
-  table:{n:'台地',c:'--t-table',d:'<b>頂部平坦、四周陡峭</b>。邊緣等高線很密，頂上幾乎沒有等高線。海拔更高的叫<b>高原</b>。',
-    tw:'林口台地',twd:'在臺北盆地西邊，頂部平坦，邊緣是陡坡。'},
-  hill:{n:'丘陵',c:'--t-hill',d:'海拔<b>在 1000 公尺以下</b>、起伏<b>和緩</b>。有許多小小的封閉等高線，數字不大。',
-    tw:'竹苗丘陵',twd:'在新竹、苗栗一帶，高度不高，起伏和緩。'},
-  mount:{n:'山地',c:'--t-mount',d:'海拔<b>超過 1000 公尺</b>、起伏<b>大</b>。等高線<b>又多又密</b>，數字很大。',
-    tw:'中央山脈',twd:'臺灣最長的山脈，被稱為「臺灣屋脊」。'}
+  plain:{n:'平原',c:'--t-plain',d:'地勢<b>低平</b>、海拔低。等高線<b>很少、間隔很寬</b>，數字很小。河流經過的地方，等高線會稍微彎向上游。',
+    tw:'嘉南平原',twd:'臺灣面積最大的平原，由八掌溪、急水溪、曾文溪等河流堆積而成，是重要的農業區。'},
+  basin:{n:'盆地',c:'--t-basin',d:'<b>四周高、中間低平</b>。盆底幾乎沒有等高線，四周的等高線一圈圈圍起來：<b>外圈數字大、中間數字小</b>。河流從盆地的缺口流出去。',
+    tw:'臺北盆地',twd:'四周有大屯火山群、林口台地、丘陵和雪山山脈圍繞，盆底是河流堆積的平地，淡水河從西北邊的缺口流出。'},
+  table:{n:'台地',c:'--t-table',d:'<b>頂部平坦、邊緣陡峭</b>。頂上<b>幾乎沒有</b>等高線，邊緣的等高線<b>擠成一圈</b>。剖面圖看起來像一張桌子。',
+    tw:'林口台地',twd:'在臺北盆地西邊，頂部平均約 200 公尺，東邊面對臺北盆地是陡坡。'},
+  hill:{n:'丘陵',c:'--t-hill',d:'海拔<b>在 1000 公尺以下</b>、起伏<b>和緩</b>。有許多<b>小小的封閉等高線</b>，數字不大，中間被小河谷切開。',
+    tw:'竹苗丘陵',twd:'在新竹、苗栗一帶，高度大多只有幾百公尺，被許多河流切割得高低起伏。'},
+  mount:{n:'山地',c:'--t-mount',d:'海拔<b>超過 1000 公尺</b>、起伏<b>大</b>。等高線<b>又多又密</b>，數字很大，山脊和山谷很明顯。',
+    tw:'中央山脈',twd:'臺灣最長的山脈，許多山峰超過 3000 公尺，被稱為「臺灣屋脊」。'}
 };
 const TORDER=['plain','basin','table','hill','mount'];
-function ellD(e,x,y){const a=-(e.rot||0)*Math.PI/180, dx=x-e.c[0], dy=y-e.c[1], u=dx*Math.cos(a)-dy*Math.sin(a), v=dx*Math.sin(a)+dy*Math.cos(a); return Math.hypot(u/e.rx,v/e.ry);}
-function ellPts(e,n){const a=(e.rot||0)*Math.PI/180, out=[]; for(let k=0;k<=n;k++){const t=k/n*Math.PI*2, u=Math.cos(t)*e.rx, v=Math.sin(t)*e.ry; out.push([e.c[0]+u*Math.cos(a)-v*Math.sin(a), e.c[1]+u*Math.sin(a)+v*Math.cos(a)]);} return out;}
 
 function sig(z){return 1/(1+Math.exp(-z));}
+function sq(v){return v*v;}
+function sm(e0,e1,v){const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0))); return t*t*(3-2*t);}
+function hsh(i,j){const q=Math.sin(i*127.1+j*311.7)*43758.5453; return q-Math.floor(q);}
+/* 依方位角在幾個控制點之間平滑內插（tbl：[角度, 數值]，角度 -180～180） */
+function lerpAng(an,tbl){const deg=an*180/Math.PI, t=tbl.slice().sort((p,q)=>p[0]-q[0]);
+  for(let k=0;k<t.length;k++){const p=t[k], q=t[(k+1)%t.length], d0=p[0], d1=k+1<t.length?q[0]:q[0]+360; let dd=deg; if(dd<d0) dd+=360;
+    if(dd>=d0&&dd<=d1){const f=(1-Math.cos(Math.PI*(dd-d0)/(d1-d0)))/2; return p[1]+(q[1]-p[1])*f;}}
+  return t[0][1];}
 function rawH(T,x,y){
   if(T.fn) return T.fn(x,y);
   let h=T.base;
@@ -290,6 +340,14 @@ function prep(T){
   T.H=H; T.hmin=mn; T.cache={};
 }
 Object.values(TER).forEach(prep);
+/* 河流（藍線），只畫在五大地形的示意地圖上 */
+(function(){ const line=(n,f)=>{const o=[]; for(let k=0;k<=n;k++) o.push(f(k/n)); return o;};
+  TER.plain.rivers=[line(60,t=>{const x=.07+.93*t; return [x,.58+.09*Math.sin(x*7+.4)];}),
+                    line(40,t=>{const x=.36+.64*t; return [x,.2+.04*Math.sin(x*8+2)];})];
+  TER.basin.rivers=[line(40,t=>[.56-.53*t+.02*Math.sin(t*6), .57-.54*t])];
+  TER.table.rivers=[line(50,t=>[t,.9+.02*Math.sin(t*9)])];
+  TER.hill.rivers=[line(50,t=>[t,.93+.02*Math.sin(t*8)])];
+})();
 
 function hAt(T,x,y){
   const fx=Math.max(0,Math.min(N-1.0001,x*(N-1))), fy=Math.max(0,Math.min(N-1.0001,y*(N-1)));
@@ -350,6 +408,11 @@ function contours(T,iv){
 
 /* ---------- 顏色 ---------- */
 const TINT=[[-150,[120,170,206]],[-1,[170,208,232]],[0,[186,215,168]],[100,[207,226,169]],[250,[232,225,165]],[400,[226,197,143]],[550,[207,165,122]],[700,[184,136,106]],[1000,[164,123,100]],[1600,[146,108,92]],[2200,[160,140,132]],[3000,[222,216,210]]];
+/* 五大地形：課本式分層設色（分段色階） */
+const STEP=[[100,[63,138,61],'0～100'],[500,[150,200,104],'100～500'],[1000,[240,226,121],'500～1000'],[2000,[238,172,82],'1000～2000'],[3000,[196,124,70],'2000～3000'],[1e9,[132,80,48],'3000 以上']];
+const SEA=[130,186,226];
+function tintLF(h){ if(h<0) return SEA; for(const st of STEP) if(h<st[0]) return st[1]; return STEP[STEP.length-1][1]; }
+function tintOf(Tt,h){ return Tt.lf?tintLF(h):tint(h); }
 function tint(h){
   if(h<=TINT[0][0]) return TINT[0][1];
   for(let k=1;k<TINT.length;k++){ if(h<=TINT[k][0]){const [h0,c0]=TINT[k-1],[h1,c1]=TINT[k], t=(h-h0)/(h1-h0); return c0.map((v,q)=>v+(c1[q]-v)*t);} }
@@ -357,7 +420,7 @@ function tint(h){
 }
 
 /* ================= 狀態 ================= */
-const S={mode:'origin', t:'A', iv:50, tintOn:true,
+const S={mode:'origin', t:'A', iv:50, tintOn:true, ttype:null,
   water:{lv:0, playing:false, done:false},
   slopeC:null,
   feat:null,
@@ -373,7 +436,12 @@ function tintCanvas(t){
   if(tintCache[t]) return tintCache[t];
   const Tt=TER[t], c=document.createElement('canvas'); c.width=c.height=N;
   const x=c.getContext('2d'), im=x.createImageData(N,N);
-  for(let q=0;q<N*N;q++){const col=tint(Tt.H[q]); im.data[q*4]=col[0]; im.data[q*4+1]=col[1]; im.data[q*4+2]=col[2]; im.data[q*4+3]=255;}
+  const cs=Tt.size*1000/(N-1), ex=Tt.lf?(Tt.bve||1)*2:0, L=[-.5,-.5,.7071], lf0=.7071;
+  for(let q=0;q<N*N;q++){let col=tintOf(Tt,Tt.H[q]);
+    if(ex){const i=(q/N)|0, j=q%N, H=Tt.H, hx=(H[i*N+Math.min(N-1,j+1)]-H[i*N+Math.max(0,j-1)])/(2*cs)*ex, hy2=(H[Math.min(N-1,i+1)*N+j]-H[Math.max(0,i-1)*N+j])/(2*cs)*ex;
+      const nl=Math.hypot(hx,hy2,1), lum=(-hx*L[0]-hy2*L[1]+L[2])/nl, f=Math.max(.6,Math.min(1.25,1+.9*(lum-lf0)));
+      col=col.map(v=>Math.max(0,Math.min(255,v*f)));}
+    im.data[q*4]=col[0]; im.data[q*4+1]=col[1]; im.data[q*4+2]=col[2]; im.data[q*4+3]=255;}
   x.putImageData(im,0,0); return tintCache[t]=c;
 }
 const P=(x,y)=>[x*MS,y*MS];
@@ -389,7 +457,7 @@ function haloText(ctx,txt,x,y,color,px,align){
   ctx.lineJoin='round'; ctx.lineWidth=Math.max(3,px*.32); ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.strokeText(txt,x,y);
   ctx.fillStyle=color; ctx.fillText(txt,x,y);
 }
-function drawContours(ctx,Tt,iv,maxLevel){
+function drawContours(ctx,Tt,iv,maxLevel,noLabels){
   const cs=contours(Tt,iv), brown=css('--brown');
   const lblEvery=iv*2;
   for(const {L,lines} of cs){
@@ -400,6 +468,8 @@ function drawContours(ctx,Tt,iv,maxLevel){
     ctx.lineJoin='round';
     for(const ln of lines) strokeLine(ctx,ln);
   }
+  if(Tt.rivers){ ctx.strokeStyle=css('--sea'); ctx.lineWidth=Math.max(2,MS/220); ctx.lineCap='round'; for(const r of Tt.rivers) strokeLine(ctx,r); }
+  if(noLabels) return;
   // 標高數字：放在等高線最稀疏的位置
   const placed=[];
   const fs=Math.max(14,Math.round(MS/34));
@@ -433,7 +503,7 @@ function drawDecor(ctx,Tt){
   ctx.fillStyle='#23271f'; ctx.beginPath(); ctx.moveTo(nx,ny-fs*1.3); ctx.lineTo(nx+fs*.55,ny+fs*.3); ctx.lineTo(nx,ny); ctx.lineTo(nx-fs*.55,ny+fs*.3); ctx.closePath(); ctx.fill();
   haloText(ctx,'N',nx,ny+fs*1.1,'#23271f',fs);
   // 比例尺
-  const m=Tt.size*1000, seg=m>15000?5000:m>3000?1000:500, len=seg/m*MS, x0=fs*1.2, y0=MS-fs*1.3;
+  const m=Tt.size*1000, seg=m>15000?5000:m>9000?2000:m>3000?1000:500, len=seg/m*MS, x0=fs*1.2, y0=MS-fs*1.3;
   ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillRect(x0-6,y0-fs*1.6,len+fs*4.2,fs*2.3);
   ctx.strokeStyle='#23271f'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x0,y0-5); ctx.lineTo(x0,y0); ctx.lineTo(x0+len,y0); ctx.lineTo(x0+len,y0-5); ctx.stroke();
   ctx.font=labelFont(fs*.9,500); ctx.fillStyle='#23271f'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
@@ -478,9 +548,10 @@ function drawMap(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,r.width,r.height);
   const ox=(r.width-MS)/2, oy=(r.height-MS)/2; ctx.translate(ox,oy);
+  if(S.mode==='types' && !S.ttype){ drawCompare(ctx); ctx.setTransform(1,0,0,1,0,0); return; }
   ctx.save(); ctx.beginPath(); ctx.rect(0,0,MS,MS); ctx.clip();
   ctx.fillStyle='#F7F5EC'; ctx.fillRect(0,0,MS,MS);
-  if(S.tintOn){ctx.imageSmoothingEnabled=true; ctx.globalAlpha=Tt.island?1:.9; ctx.drawImage(tintCanvas(S.t),0,0,MS,MS); ctx.globalAlpha=1;}
+  if(S.tintOn){ctx.imageSmoothingEnabled=true; ctx.globalAlpha=Tt.island||Tt.lf?1:.9; ctx.drawImage(tintCanvas(S.t),0,0,MS,MS); ctx.globalAlpha=1;}
   let maxL=null;
   if(S.mode==='origin') maxL=S.water.done?null:S.water.lv;
   if(S.mode==='origin' && !S.water.done){
@@ -493,10 +564,48 @@ function drawMap(){
     for(const ln of contourAt(Tt,S.water.lv,true)) strokeLine(ctx,ln);
   }
   drawDecor(ctx,Tt);
+  if(Tt.lf && S.tintOn) drawLegend(ctx,MS*.018,MS*.018,Math.max(13,Math.round(MS/44)),false);
   overlay2D[S.mode] && overlay2D[S.mode](ctx,Tt);
   ctx.restore();
   ctx.strokeStyle=css('--line'); ctx.lineWidth=1.5; ctx.strokeRect(.75,.75,MS-1.5,MS-1.5);
   ctx.setTransform(1,0,0,1,0,0);
+}
+/* 分層設色圖例（vert=false：小方塊直排在左上角） */
+function drawLegend(ctx,x,y,fs,big){
+  const sw=fs*1.25, rh=fs*1.45, w=fs*7.2, h=rh*STEP.length+fs*2.1;
+  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.strokeStyle='rgba(35,39,31,.35)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.rect(x,y,w,h); ctx.fill(); ctx.stroke();
+  ctx.font=labelFont(fs,800); ctx.fillStyle='#23271f'; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText(big?'海拔（公尺）':'海拔（公尺）',x+fs*.5,y+fs*1);
+  ctx.font=labelFont(Math.round(fs*.9),600);
+  STEP.slice().reverse().forEach((st,k)=>{const yy=y+fs*1.9+k*rh;
+    ctx.fillStyle=`rgb(${st[1].join(',')})`; ctx.fillRect(x+fs*.5,yy,sw,rh*.8); ctx.strokeStyle='rgba(35,39,31,.4)'; ctx.strokeRect(x+fs*.5,yy,sw,rh*.8);
+    ctx.fillStyle='#23271f'; ctx.fillText(st[2],x+fs*.5+sw+fs*.45,yy+rh*.42);});
+  return [w,h];
+}
+/* 五張比一比：五張小地圖並排，各用自己的等高距 */
+function drawCompare(ctx){
+  const full=MS, pad=full*.02, cell=(full-pad*4)/3, txt=Math.max(15,Math.round(full/34)), rowH=cell+txt*2.9;
+  const top=(full-rowH*2)/2;
+  ctx.fillStyle=css('--panel'); ctx.fillRect(0,0,full,full);
+  TORDER.forEach((k,i)=>{
+    const Tt=TER[k], row=i<3?0:1, col=row?i-3:i, x0=pad+(cell+pad)*col, y0=top+row*rowH;
+    ctx.save(); ctx.translate(x0,y0);
+    const keep=MS; MS=cell;
+    ctx.save(); ctx.beginPath(); ctx.rect(0,0,cell,cell); ctx.clip();
+    ctx.fillStyle='#F7F5EC'; ctx.fillRect(0,0,cell,cell);
+    ctx.drawImage(tintCanvas(k),0,0,cell,cell);
+    drawContours(ctx,Tt,Tt.ivs[0],null,true);
+    ctx.restore(); MS=keep;
+    ctx.strokeStyle=css('--line'); ctx.lineWidth=1.5; ctx.strokeRect(.75,.75,cell-1.5,cell-1.5);
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.font=labelFont(txt,900); ctx.fillStyle=css(TYPES[k].c); ctx.fillText(TYPES[k].n,cell/2,cell+txt*.35);
+    ctx.font=labelFont(Math.round(txt*.86),500); ctx.fillStyle=css('--muted');
+    ctx.fillText(`等高距 ${Tt.ivs[0]} 公尺`,cell/2,cell+txt*1.55);
+    ctx.restore();
+  });
+  const lfs=Math.max(13,Math.round(cell/11.5)), lx=pad+(cell+pad)*2, ly=top+rowH;
+  drawLegend(ctx,lx+(cell-lfs*7.2)/2,ly+(cell-(lfs*1.45*STEP.length+lfs*2.1))/2,lfs,true);
 }
 function mapToUnit(e){
   const r=mapC.getBoundingClientRect(), ox=(r.width-MS)/2, oy=(r.height-MS)/2;
@@ -525,18 +634,6 @@ function drawProbe(ctx,Tt,pt,name,color){
   return p;
 }
 
-function ellPath(ctx,e){ ellPts(e,80).forEach((p,k)=>{const q=P(...p); k?ctx.lineTo(...q):ctx.moveTo(...q);}); ctx.closePath(); }
-/* how：'all' 全部標出、'on' 正在看的這一種、'dim' 其他淡淡的 */
-function drawType(ctx,Tt,key,how){
-  const e=Tt.types[key], color=css(TYPES[key].c), q=P(...e.c);
-  if(how==='dim'){ ctx.save(); ctx.globalAlpha=.5; haloText(ctx,TYPES[key].n,q[0],q[1],color,Math.max(13,MS/42)); ctx.restore(); return; }
-  const on=how==='on', fs=Math.max(15,MS/(on?24:30));
-  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=Math.max(on?3:2,MS/(on?130:210)); ctx.setLineDash(on?[14,8]:[10,8]);
-  ctx.beginPath(); ellPath(ctx,e);
-  if(!on){ ctx.globalAlpha=.1; ctx.fillStyle=color; ctx.fill(); ctx.globalAlpha=1; }
-  ctx.stroke(); ctx.restore();
-  haloText(ctx,TYPES[key].n,q[0],q[1],color,fs);
-}
 const overlay2D={
   origin(){},
   slope(ctx,Tt){
@@ -549,15 +646,7 @@ const overlay2D={
     if(keys.includes('peak') && Tt.f.peak2){const q=Tt.f.peak2; mark(ctx,q[0],q[1],css('--peak'),MS/85,'','tri');}
     for(const k of keys) drawFeature(ctx,Tt,k,true);
   },
-  types(ctx,Tt){
-    const one=S.ttype&&S.ttype!=='all'?S.ttype:null;
-    if(!one){ TORDER.forEach(k=>drawType(ctx,Tt,k,'all')); return; }
-    // 一次看一種：其他地方蓋一層淡色，正在看的這一區保持清楚
-    ctx.save(); ctx.beginPath(); ctx.rect(0,0,MS,MS); ellPath(ctx,Tt.types[one]);
-    ctx.fillStyle='rgba(247,245,236,.74)'; ctx.fill('evenodd'); ctx.restore();
-    TORDER.forEach(k=>{ if(k!==one) drawType(ctx,Tt,k,'dim'); });
-    drawType(ctx,Tt,one,'on');
-  },
+  types(ctx,Tt){ if(S.ttype) overlay2D.profile(ctx,Tt); },
   profile(ctx,Tt){
     const pr=S.prof; if(!pr.a||!pr.b) return;
     const A=P(...pr.a), B=P(...pr.b), acc=css('--accent'), fs=Math.max(13,MS/36);
@@ -581,14 +670,15 @@ function crossings(Tt,a,b){
 }
 const profC=$('cprof'), pctx=profC.getContext('2d');
 function drawProfilePanel(){
-  if(S.mode!=='profile') return;
+  if(S.mode!=='profile' && S.mode!=='types') return;
   const r=profC.getBoundingClientRect(); if(r.width<10) return;
   profC.width=Math.round(r.width*dpr); profC.height=Math.round(r.height*dpr);
   const ctx=pctx; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,r.width,r.height);
+  if(S.mode==='types' && !S.ttype){ drawCompareProfiles(ctx,r.width,r.height); return; }
   const pr=S.prof, Tt=T(), W=r.width, H=r.height, fs=Math.max(12,Math.min(18,W/55));
   const ml=fs*4.2, mr=fs*1.6, mt=fs*5, mb=fs*2.6, pw=W-ml-mr, ph=H-mt-mb;
   ctx.font=labelFont(fs,700); ctx.fillStyle=css('--ink'); ctx.textAlign='left'; ctx.textBaseline='top';
-  ctx.fillText('地形剖面圖',fs*.8,fs*.5);
+  ctx.fillText(S.mode==='types'?'地形剖面圖（沿著地圖上的紅線 A→B）':'地形剖面圖',fs*.8,fs*.5);
   if(!pr.a||!pr.b||pr.step<1){ctx.fillStyle=css('--muted'); ctx.font=labelFont(fs,500); ctx.fillText('在右邊地圖上拖曳，畫出一條剖面線 A→B。',fs*.8,fs*2.4); return;}
   const s=sampleLine(Tt,pr.a,pr.b,400), xs=crossings(Tt,pr.a,pr.b);
   const D=Math.hypot(pr.b[0]-pr.a[0],pr.b[1]-pr.a[1])*Tt.size*1000;
@@ -622,6 +712,69 @@ function drawProfilePanel(){
     ctx.strokeStyle=css('--brown-2'); ctx.lineWidth=3; ctx.lineJoin='round'; ctx.stroke();
   }
   if(pr.step>=3){ xs.forEach(c=>{ctx.fillStyle=acc; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X(c.t),Y(c.L),5,0,7); ctx.fill(); ctx.stroke();}); }
+  ctx.strokeStyle=css('--ink'); ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(ml,mt); ctx.lineTo(ml,mt+ph); ctx.lineTo(ml+pw,mt+ph); ctx.stroke();
+}
+/* 五種地形的剖面，用同一把高度尺比較 */
+/* 立體方塊圖（斜看的小模型，高度依地形放大），畫在 w 寬的框裡，回傳高度 */
+const BD=.38, BT=.05;
+function blockRise(Tt,w){return Tt.max/1000*(w*.78/Tt.size)*(Tt.bve||1);}
+function drawBlock(ctx,Tt,X0,Y0,w){
+  const n=64, rise=blockRise(Tt,w), hs=h=>Math.max(0,h)/Tt.max*rise;
+  const PX=(x,y)=>X0+w*(.78*x+.22*(1-y)), PY=(y,h)=>Y0+rise+BD*w*y-hs(h);
+  const g=(i,j)=>hAt(Tt,j/n,i/n);
+  const cs=Tt.size*1000/n, ex=(Tt.bve||1)*2;
+  ctx.lineWidth=.6; ctx.lineJoin='round';
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const a=g(i,j), b=g(i,j+1), c=g(i+1,j+1), d=g(i+1,j), hm=(a+b+c+d)/4;
+    let col=tintLF(hm);
+    if(hm>=0){const hx=((b+c)-(a+d))/(2*cs)*ex, hy=((d+c)-(a+b))/(2*cs)*ex, nl=Math.hypot(hx,hy,1), lum=(.5*hx+.5*hy+.7071)/nl;
+      const f=Math.max(.62,Math.min(1.22,1+.9*(lum-.7071))); col=col.map(v=>Math.max(0,Math.min(255,v*f)));}
+    const st=`rgb(${col.map(Math.round).join(',')})`;
+    ctx.fillStyle=st; ctx.strokeStyle=st; ctx.beginPath();
+    ctx.moveTo(PX(j/n,i/n),PY(i/n,a)); ctx.lineTo(PX((j+1)/n,i/n),PY(i/n,b)); ctx.lineTo(PX((j+1)/n,(i+1)/n),PY((i+1)/n,c)); ctx.lineTo(PX(j/n,(i+1)/n),PY((i+1)/n,d));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  const by=y=>Y0+rise+BD*w*y+BT*w;
+  // 前面與右側的土層
+  ctx.fillStyle='#B48C63'; ctx.beginPath(); ctx.moveTo(PX(0,1),by(1));
+  for(let j=0;j<=n;j++) ctx.lineTo(PX(j/n,1),PY(1,g(n,j))); ctx.lineTo(PX(1,1),by(1)); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#93704D'; ctx.beginPath(); ctx.moveTo(PX(1,1),by(1));
+  for(let i=n;i>=0;i--) ctx.lineTo(PX(1,i/n),PY(i/n,g(i,n))); ctx.lineTo(PX(1,0),by(0)); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(60,40,20,.55)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(PX(0,1),by(1)); ctx.lineTo(PX(1,1),by(1)); ctx.lineTo(PX(1,0),by(0)); ctx.stroke();
+  return rise+BD*w+BT*w;
+}
+const blockCache={};
+function blockImage(k,w){
+  const key=k+'@'+Math.round(w)+'@'+dpr; if(blockCache[key]) return blockCache[key];
+  const Tt=TER[k], hh=blockRise(TER.mount,w)+BD*w+BT*w+2, c=document.createElement('canvas');
+  c.width=Math.ceil(w*dpr)+2; c.height=Math.ceil(hh*dpr)+2; const x=c.getContext('2d'); x.scale(dpr,dpr);
+  drawBlock(x,Tt,1,hh-(blockRise(Tt,w)+BD*w+BT*w)-1,w);
+  for(const q in blockCache) if(q.startsWith(k+'@')) delete blockCache[q];
+  return blockCache[key]={c,h:hh};
+}
+function drawCompareProfiles(ctx,W,H){
+  const fs=Math.max(15,Math.min(20,W/45)), ml=fs*4.2, mr=fs*.8, gap0=fs*.8, cw0=(W-ml-mr-gap0*4)/5;
+  // 上半：立體示意圖
+  ctx.font=labelFont(fs,700); ctx.fillStyle=css('--ink'); ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText('立體示意圖（高度有放大）',fs*.8,fs*.5);
+  const bw=Math.min(cw0,(H*.4-fs*2.4)/(blockRise(TER.mount,1)+BD+BT)), bTop=fs*2.2, bH=bw*(blockRise(TER.mount,1)+BD+BT)+2;
+  TORDER.forEach((k,i)=>{ const im=blockImage(k,bw), x0=ml+i*(cw0+gap0)+(cw0-bw)/2; ctx.drawImage(im.c,x0-1,bTop,im.c.width/dpr,im.c.height/dpr); });
+  const mt=bTop+bH+fs*3.4, mb=fs*3.4, pw=W-ml-mr, ph=H-mt-mb, top=3600;
+  ctx.font=labelFont(fs,700); ctx.fillStyle=css('--ink'); ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText('剖面圖（高度用同一把尺）',fs*.8,bTop+bH+fs*.9);
+  const Y=h=>mt+ph*(1-Math.max(0,h)/top);
+  ctx.font=labelFont(Math.round(fs*.85),500); ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let L=0;L<=top;L+=1000){ ctx.strokeStyle=css('--line'); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(ml,Y(L)); ctx.lineTo(ml+pw,Y(L)); ctx.stroke(); ctx.fillStyle=css('--muted'); ctx.fillText(L,ml-6,Y(L)); }
+  ctx.save(); ctx.translate(fs*.9,mt+ph/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center'; ctx.fillText('海拔（公尺）',0,0); ctx.restore();
+  const gap=fs*.8, cw=(pw-gap*4)/5;
+  TORDER.forEach((k,i)=>{
+    const Tt=TER[k], [a,b]=Tt.pline, s=sampleLine(Tt,a,b,160), x0=ml+i*(cw+gap), X=t=>x0+t*cw, col=css(TYPES[k].c);
+    ctx.beginPath(); s.forEach((p,q)=>{q?ctx.lineTo(X(p.t),Y(p.h)):ctx.moveTo(X(p.t),Y(p.h));}); ctx.lineTo(X(1),Y(0)); ctx.lineTo(X(0),Y(0)); ctx.closePath();
+    ctx.save(); ctx.globalAlpha=.35; ctx.fillStyle=col; ctx.fill(); ctx.restore();
+    ctx.beginPath(); s.forEach((p,q)=>{q?ctx.lineTo(X(p.t),Y(p.h)):ctx.moveTo(X(p.t),Y(p.h));}); ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.lineJoin='round'; ctx.stroke();
+    ctx.font=labelFont(fs,900); ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(TYPES[k].n,x0+cw/2,mt+ph+fs*.4);
+    ctx.font=labelFont(Math.round(fs*.8),500); ctx.fillStyle=css('--muted'); ctx.fillText(`寬約 ${Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])*Tt.size)} 公里`,x0+cw/2,mt+ph+fs*1.75);
+  });
   ctx.strokeStyle=css('--ink'); ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(ml,mt); ctx.lineTo(ml,mt+ph); ctx.lineTo(ml+pw,mt+ph); ctx.stroke();
 }
 function drawMiniProfile(cv,Tt,a,b,top,bot){
@@ -676,7 +829,7 @@ function build3D(){
   const pos=new Float32Array(N*N*3), col=new Float32Array(N*N*3), idx=[];
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const q=i*N+j, h=Tt.H[q];
     pos[q*3]=(j/(N-1)-.5)*W3; pos[q*3+1]=hy(Tt,h); pos[q*3+2]=(i/(N-1)-.5)*W3;
-    const c=tint(h); col[q*3]=c[0]/255; col[q*3+1]=c[1]/255; col[q*3+2]=c[2]/255;}
+    const c=tintOf(Tt,h); col[q*3]=c[0]/255; col[q*3+1]=c[1]/255; col[q*3+2]=c[2]/255;}
   for(let i=0;i<N-1;i++)for(let j=0;j<N-1;j++){const a=i*N+j,b=a+1,c=a+N,d=c+1; idx.push(a,c,b,b,c,d);}
   const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('color',new THREE.BufferAttribute(col,3)); geo.setIndex(idx); geo.computeVertexNormals();
   R3.world.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true})));
@@ -732,12 +885,6 @@ function feature3D(Tt,key,label){
   if(nm){const m=f[key==='valley'?f.length-1:Math.floor(f.length/2)], sp=textSprite(nm,color); sp.position.copy(to3(Tt,m[0],m[1],key==='valley'?.4:.9)); g.add(sp);}
   return g;
 }
-function type3D(Tt,key){
-  const e=Tt.types[key], color=css(TYPES[key].c), g=new THREE.Group();
-  g.add(tube(Tt,ellPts(e,60),color,.05,.08));
-  const sp=textSprite(TYPES[key].n,color,.7); sp.position.copy(key==='basin'?to3(Tt,e.c[0],e.c[1]-e.ry,1.2):to3(Tt,e.c[0],e.c[1],1.1)); g.add(sp);
-  return g;
-}
 function curtain(Tt,a,b,color){
   const s=sampleLine(Tt,a,b,160), p=[], ix=[], base=hy(Tt,Math.min(0,Tt.hmin))-.35;
   s.forEach(q=>{const x=a[0]+(b[0]-a[0])*q.t, y=a[1]+(b[1]-a[1])*q.t; const v=to3(Tt,x,y,.03); p.push(v.x,v.y,v.z, v.x,base,v.z);});
@@ -759,7 +906,7 @@ function camFeature(key){
 }
 function refresh3DOverlay(){
   if(!R3) return; clearGroup(R3.over); const Tt=T();
-  if(S.mode==='types'){ const keys=S.ttype&&S.ttype!=='all'?[S.ttype]:TORDER; keys.forEach(k=>R3.over.add(type3D(Tt,k))); }
+  if(S.mode==='types' && S.ttype && S.prof.a) R3.over.add(curtain(Tt,S.prof.a,S.prof.b,css('--accent')));
   if(S.mode==='landform'){ const keys=S.feat==='all'?FORDER:(S.feat?[S.feat]:[]); keys.forEach(k=>R3.over.add(feature3D(Tt,k,true))); }
   if(S.mode==='slope'){ R3.over.add(pin(Tt,...Tt.slope.A,css('--peak'),'A')); R3.over.add(pin(Tt,...Tt.slope.B,css('--valley'),'B')); if(S.slopeC) R3.over.add(pin(Tt,...S.slopeC,css('--saddle'),'C')); }
   if(S.mode==='profile' && S.prof.a && S.prof.b && !S.prof.drag){ if(S.prof.step>=4) R3.over.add(curtain(Tt,S.prof.a,S.prof.b,css('--accent'))); else R3.over.add(tube(Tt,[S.prof.a,S.prof.b],css('--accent'),.05,.05)); }
@@ -822,13 +969,14 @@ function slopeCards(){ const Tt=T(), box=$('scards'); if(!box) return;
   box.innerHTML=items.map(([n,p,c])=>{const q=slopeProbe(Tt,p[0],p[1]); return `<div class="sc"><span class="nm" style="color:${c}">${n}</span>${svgSlope(q.deg,c)}<div>走 ${q.Lm} 公尺跨過 <b>${q.n}</b> 條線<br>坡度約 ${Math.round(q.deg)}°，<b style="color:${c}">${slopeWord(q.deg)}</b></div></div>`;}).join(''); }
 
 function setupMode(){
-  if(S.mode==='types'&&S.t!=='C') setTerrain('C');
+  if(S.mode==='types'&&!T().lf) setTerrain(S.ttype||'plain');
+  if(S.mode!=='types'&&S.mode!=='game'&&T().lf) setTerrain('A');
   if(S.mode==='landform'&&!T().f) setTerrain('A');
   const m=S.mode, Tt=T();
-  document.body.className='m-'+m;
+  document.body.className='m-'+m+(m==='types'&&!S.ttype?' cmp':'');
   $('terr').style.display=$('terrLbl').style.display=(m==='types')?'none':''; S.water.playing=false; S.water.done=true; setWaterPlane(0);
   document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
-  $('opts').style.visibility=m==='game'?'hidden':'visible';
+  $('opts').style.visibility=m==='game'||(m==='types'&&!S.ttype)?'hidden':'visible';
   $('veil3d').hidden=has3D; if(!has3D) $('veil3d').textContent=msg3D; $('v3tag').textContent=m==='game'?'3D 對照':'3D 地形';
   $('v3hint').textContent=`高度放大約 ${VEof(Tt)} 倍，方便觀察・拖曳旋轉、滾輪縮放`;
   ctl.innerHTML='';
@@ -857,16 +1005,14 @@ function setupMode(){
     camTo(.3,.95,19,700);
   }
   if(m==='types'){
-    build3DLines(); S.ttype=null;
-    const capAll='地圖上標出了五大地形的位置：平原、盆地、台地、丘陵、山地。比比看：哪一種等高線最密？哪一種幾乎沒有等高線？點下面的按鈕可以<b>一次看一種</b>，並對照臺灣的例子。';
-    setCap(capAll);
-    ctl.innerHTML=TORDER.map(k=>`<button class="fbtn" data-y="${k}" style="--c:var(${TYPES[k].c})" aria-pressed="false">${TYPES[k].n}</button>`).join('')+`<button class="btn" data-y="all">全部</button>`;
-    ctl.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{S.ttype=S.ttype===b.dataset.y||b.dataset.y==='all'?null:b.dataset.y; ctl.querySelectorAll('.fbtn').forEach(x=>x.setAttribute('aria-pressed',x.dataset.y===S.ttype));
-      const y=S.ttype&&TYPES[S.ttype];
-      setCap(y?`<b style="color:var(${y.c})">${y.n}</b>：${y.d}<br><span class="tw">臺灣實例｜<b style="color:var(${y.c})">${y.tw}</b>：${y.twd}</span>`:capAll);
-      if(S.ttype&&S.ttype!=='all'){const c=Tt.types[S.ttype].c; camTo(Math.atan2(c[0]-.5,c[1]-.5),S.ttype==='basin'?.6:.85,17,1000);} else camTo(.3,.95,19,900);
-      refresh3DOverlay(); drawMap();});
-    camTo(.3,.95,19,700);
+    build3DLines();
+    const y=S.ttype&&TYPES[S.ttype];
+    if(y){ S.prof={a:Tt.pline[0],b:Tt.pline[1],step:4,drag:false};
+      setCap(`<b style="color:var(${y.c})">${y.n}</b>（等高距 ${S.iv} 公尺）：${y.d}<br><span class="tw">臺灣實例｜<b style="color:var(${y.c})">${y.tw}</b>：${y.twd}這張是依它的特徵畫的示意地圖。</span>`);
+      camTo(.35,.9,19,900); }
+    else setCap('五種地形的等高線地圖並排比一比：哪一種等高線<b>最密</b>？哪一種<b>幾乎沒有</b>等高線？左邊的剖面用同一把高度尺，看看誰最高、誰最平。點下面的按鈕，<b>一次看一種</b>。');
+    ctl.innerHTML=TORDER.map(k=>`<button class="fbtn" data-y="${k}" style="--c:var(${TYPES[k].c})" aria-pressed="${S.ttype===k}">${TYPES[k].n}</button>`).join('')+`<button class="btn" data-y="all" aria-pressed="${!S.ttype}">五張比一比</button>`;
+    ctl.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{ const k=b.dataset.y==='all'?null:b.dataset.y; if(k===S.ttype) return; S.ttype=k; if(k){ S.iv=TER[k].ivs[0]; setTerrain(k); buildIvl(); } setupMode(); });
   }
   if(m==='profile'){
     build3DLines();
@@ -911,12 +1057,12 @@ const LEVELS=[
     {type:'name',key:'valley',at:[.56,.74]},
     {type:'point',key:'saddle',q:'請到地圖上點出<b>鞍部</b>。',tol:.055},
     {type:'profile',a:[.08,.455],b:[.94,.39],d1:[[.94,.39],[.08,.455]],d2:[[.08,.8],[.94,.8]]}]},
-  {t:'C',name:'五大地形',sub:'平原、盆地、台地、丘陵、山地',qs:[
-    {type:'tname',key:'basin'},
-    {type:'tpoint',key:'table',q:'請到地圖上點出<b>台地</b>。'},
-    {type:'tname',key:'hill'},
-    {type:'tpoint',key:'mount',q:'請到地圖上點出<b>山地</b>。'},
-    {type:'tname',key:'plain'}]},
+  {t:'basin',name:'五大地形',sub:'看等高線地圖，判斷是哪一種地形',qs:[
+    {type:'tmap',t:'basin',key:'basin'},
+    {type:'tmap',t:'table',key:'table'},
+    {type:'tmap',t:'hill',key:'hill'},
+    {type:'tmap',t:'mount',key:'mount'},
+    {type:'tmap',t:'plain',key:'plain'}]},
   {t:'B',name:'練習地形 B',sub:'換一座山，看圖要更仔細',qs:[
     {type:'heightP',p:[.47,.36]},
     {type:'point',key:'valley',q:'請到地圖上點出<b>山谷</b>（點在山谷裡的任一處）。',tol:.045},
@@ -941,7 +1087,7 @@ function gameStart(){
 }
 function curLv(){const g=S.game; return g.sel[g.li];}
 function gameQ(){const g=S.game; return LEVELS[curLv()].qs[g.qi];}
-function isPointQ(q){return q.type==='point'||q.type==='tpoint';}
+function isPointQ(q){return q.type==='point';}
 function gameNext(){
   const g=S.game; g.pick=null;
   if(g.phase==='setup'){ g.sel=gameSel.slice().sort(); if(!g.sel.length) return; g.li=0; g.phase='intro'; }
@@ -952,7 +1098,7 @@ function gameNext(){
 function gameRender(){
   const g=S.game, box=$('game');
   const L=g.phase==='setup'?LEVELS[0]:LEVELS[curLv()];
-  setTerrain(g.phase==='setup'?'A':L.t); buildIvl();
+  setTerrain(g.phase==='setup'?'A':(g.phase==='q'&&gameQ().t)||L.t); buildIvl();
   const ltitle=`第 ${g.li+1} 關　${L.name}`;
   const board=`<div class="board">${GROUPS.map((n,k)=>`<div class="grp ${k===g.cur&&g.phase==='q'?'on':''}" style="--c:var(--g${k+1})" data-g="${k}"><div class="gn">${n}</div><div class="gs">${g.score[k]}</div><div class="adj"><button data-d="-5" aria-label="${n} 減 5 分">−</button><button data-d="5" aria-label="${n} 加 5 分">＋</button></div></div>`).join('')}</div>`;
   let body='';
@@ -981,8 +1127,7 @@ function qHTML(q){
   const Tt=T();
   if(q.type==='point') return `<p class="qtext">${q.q}</p>`;
   if(q.type==='slope') return `<p class="qtext">地圖上的 A、B 兩點，哪一點附近的坡度<b>比較陡</b>？</p><div class="qopts"><button class="qopt" data-v="A">A 比較陡</button><button class="qopt" data-v="B">B 比較陡</button></div>`;
-  if(q.type==='tpoint') return `<p class="qtext">${q.q}</p>`;
-  if(q.type==='tname') return `<p class="qtext">地圖上圈起來的地方是五大地形中的哪一種？</p><div class="qopts">${TORDER.map(k=>`<button class="qopt" data-v="${TYPES[k].n}">${TYPES[k].n}</button>`).join('')}</div>`;
+  if(q.type==='tmap') return `<p class="qtext">右邊這張等高線地圖，是五大地形中的哪一種？</p><div class="qopts">${TORDER.map(k=>`<button class="qopt" data-v="${TYPES[k].n}">${TYPES[k].n}</button>`).join('')}</div>`;
   if(q.type==='name') return `<p class="qtext">地圖上圈起來的地方是哪一種地形？</p><div class="qopts">${NAMES.map(n=>`<button class="qopt" data-v="${n}">${n}</button>`).join('')}</div>`;
   if(q.type==='heightP'){ if(!q.h){Object.assign(q,heightQ(S.t,q.p));} return `<p class="qtext">地圖上 P 點的海拔高度，最接近多少公尺？</p><div class="qopts">${q.opts.map(v=>`<button class="qopt" data-v="${v}">${v} 公尺</button>`).join('')}</div>`; }
   if(q.type==='profile') return `<p class="qtext">沿著地圖上的紅線 A→B 切開，剖面圖會是哪一個？</p><div class="qopts">${['甲','乙','丙'].map((n,k)=>`<button class="qopt pf" data-v="${k}"><canvas></canvas>${n}</button>`).join('')}</div>`;
@@ -992,7 +1137,7 @@ function bindQ(q){
   const box=$('game'), Tt=T();
   if(q.type==='slope'){ const sa=slopeDeg(Tt,...q.A), sb=slopeDeg(Tt,...q.B); q.ans=sa>sb?'A':'B'; }
   if(q.type==='name') q.ans=FEAT[q.key].n;
-  if(q.type==='tname') q.ans=TYPES[q.key].n;
+  if(q.type==='tmap') q.ans=TYPES[q.key].n;
   if(q.type==='profile'){
     if(!q.order){ // 固定亂數排列，讓每次重玩順序一致
       const lines=[[q.a,q.b],q.d1,q.d2], seed=(5-curLv())%3, ord=[0,1,2].map(k=>(k+seed)%3); q.order=ord.map(k=>lines[k]); q.ans=String(ord.indexOf(0)); }
@@ -1014,7 +1159,7 @@ function answer(v){
   if(q.type==='point') why=FEAT[q.key].d;
   if(q.type==='slope'){ const a=slopeProbe(Tt,...q.A), b=slopeProbe(Tt,...q.B); why=`A 點附近走 ${a.Lm} 公尺跨過 ${a.n} 條等高線，B 點跨過 ${b.n} 條。等高線愈密，坡度愈陡。`; }
   if(q.type==='name') why=FEAT[q.key].d;
-  if(q.type==='tname'||q.type==='tpoint') why=TYPES[q.key].d;
+  if(q.type==='tmap') why=TYPES[q.key].d+`（這張是仿${TYPES[q.key].tw}的示意地圖）`;
   if(q.type==='heightP') why=`P 點大約 ${Math.round(q.h)} 公尺。先找 P 兩側的等高線，再看看它比較靠近哪一條。`;
   if(q.type==='profile') why='先看 A 端和 B 端各是高還是低，再看中間有幾個山頭、哪一個比較高；方向相反的剖面圖會左右顛倒。';
   $('fb').innerHTML=(ok?`<span class="r">答對了！${GROUPS[g.cur]} +10 分。</span> `:(v==null?'<span class="w">公布答案：</span> ':'<span class="w">差一點！</span> '))+why;
@@ -1029,7 +1174,6 @@ function answer(v){
 function distToPoly(p,poly){ let best=1e9; for(let k=0;k<poly.length-1;k++){const a=poly[k], b=poly[k+1], dx=b[0]-a[0], dy=b[1]-a[1]; const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy))); best=Math.min(best,Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy));} return best; }
 function gameMapClick(x,y){
   const g=S.game; if(!g||g.phase!=='q'||g.answered) return; const q=gameQ(); if(!isPointQ(q)) return;
-  if(q.type==='tpoint'){ g.pick=[x,y]; answer(ellD(T().types[q.key],x,y)<=1.1); return; }
   const f=T().f[q.key], d=Array.isArray(f[0])?distToPoly([x,y],f):Math.hypot(x-f[0],y-f[1]);
   g.pick=[x,y]; answer(d<=q.tol);
 }
@@ -1039,21 +1183,18 @@ function gameOverlay(ctx,Tt){
   if(q.type==='name'){ const c=P(...q.at); ctx.strokeStyle=css('--accent'); ctx.lineWidth=Math.max(3,MS/150); ctx.setLineDash([10,7]); ctx.beginPath(); ctx.arc(c[0],c[1],MS*.075,0,7); ctx.stroke(); ctx.setLineDash([]); if(g.answered) drawFeature(ctx,Tt,q.key,true); }
   if(q.type==='heightP'){ mark(ctx,...q.p,css('--saddle'),MS/70,'P'); }
   if(q.type==='profile'){ const a=P(...q.a), b=P(...q.b), acc=css('--accent'), fs=Math.max(14,MS/34); ctx.strokeStyle=acc; ctx.lineWidth=MS/200+1.5; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); haloText(ctx,'A',a[0],a[1]-fs,acc,fs); haloText(ctx,'B',b[0],b[1]-fs,acc,fs); }
-  if(q.type==='tname'){ const e=Tt.types[q.key], c=P(...e.c); ctx.strokeStyle=css('--accent'); ctx.lineWidth=Math.max(3,MS/150); ctx.setLineDash([10,7]); ctx.beginPath(); ctx.arc(c[0],c[1],MS*.07,0,7); ctx.stroke(); ctx.setLineDash([]); if(g.answered) drawType(ctx,Tt,q.key); }
-  if(q.type==='tpoint' && g.answered){ drawType(ctx,Tt,q.key); if(g.pick) mark(ctx,g.pick[0],g.pick[1],'#23271f',MS/80,'','x'); }
   if(q.type==='point' && g.answered){ drawFeature(ctx,Tt,q.key,true); if(g.pick) mark(ctx,g.pick[0],g.pick[1],'#23271f',MS/80,'','x'); }
 }
 function game3D(Tt){
   const g=S.game; if(!g||g.phase!=='q'||!g.answered) return; const q=gameQ();
   if(q.type==='point'||q.type==='name') R3.over.add(feature3D(Tt,q.key,true));
-  if(q.type==='tname'||q.type==='tpoint') R3.over.add(type3D(Tt,q.key));
   if(q.type==='slope'){ R3.over.add(pin(Tt,...q.A,css('--peak'),'A')); R3.over.add(pin(Tt,...q.B,css('--valley'),'B')); }
   if(q.type==='heightP') R3.over.add(pin(Tt,...q.p,css('--saddle'),`P 約 ${Math.round(q.h)} 公尺`));
   if(q.type==='profile') R3.over.add(curtain(Tt,q.a,q.b,css('--accent')));
 }
 
 /* ---------- 上方按鈕 ---------- */
-document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{ if(S.mode===b.dataset.m) return; S.mode=b.dataset.m; if(S.mode!=='game'&&S.game){S.game=null;} setupMode(); });
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{ if(S.mode===b.dataset.m) return; S.mode=b.dataset.m; S.ttype=null; if(S.mode!=='game'&&S.game){S.game=null;} setupMode(); });
 document.querySelectorAll('#terr button').forEach(b=>b.onclick=()=>{ if(S.t===b.dataset.t) return; setTerrain(b.dataset.t); setupMode(); });
 
 $('bTop').onclick=()=>{R3&&(R3.spin=false,$('bSpin').setAttribute('aria-pressed','false')); camTo(0,.03,44,1400,13);};
@@ -1063,7 +1204,7 @@ $('bLines').onclick=()=>{ const on=$('bLines').getAttribute('aria-pressed')!=='t
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT') return;
   const ms=['origin','slope','landform','types','profile','game'];
-  if(/^[1-6]$/.test(e.key) && S.mode!=='game'){ S.mode=ms[+e.key-1]; setupMode(); }
+  if(/^[1-6]$/.test(e.key) && S.mode!=='game'){ const nm=ms[+e.key-1]; if(nm!==S.mode) S.ttype=null; S.mode=nm; setupMode(); }
   else if(e.key==='t'||e.key==='T') $('bTop').click();
   else if((e.key==='r'||e.key==='R') && S.mode!=='game') setupMode();
   else if(S.mode==='game' && (e.key==='ArrowRight'||e.key==='Enter') && $('gNext') && !$('gNext').disabled){ e.preventDefault(); gameNext(); }
