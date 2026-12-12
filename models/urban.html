@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>/* 網站深淺色：預設淺色，跟著網站上方的切換按鈕 */(function(){var t=null;try{if(window.parent!==window)t=window.parent.document.documentElement.getAttribute("data-theme");}catch(e){}if(!t){try{t=localStorage.getItem("geo-theme");}catch(e){}}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();</script>
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; frame-src 'self' about:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -465,9 +466,9 @@ function drawBidChart(){
   const px=u=>X0+(X1-X0)*u/UMAX, py=b=>Y0-(Y0-Y1)*clamp(b,0,BMAX)/BMAX;
   el('line',{x1:X0,y1:Y0,x2:X1,y2:Y0,stroke:'var(--ink)','stroke-width':2},svg);
   el('line',{x1:X0,y1:Y0,x2:X0,y2:Y1,stroke:'var(--ink)','stroke-width':2},svg);
-  for(let u=0;u<=UMAX;u+=2){el('text',{x:px(u),y:Y0+20,'text-anchor':'middle','font-size':14,fill:'var(--muted)'},svg).textContent=u;}
-  el('text',{x:(X0+X1)/2,y:Y0+40,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'var(--ink)'},svg).textContent='距離市中心 →';
-  const yl=el('text',{x:22,y:(Y0+Y1)/2,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'var(--ink)',transform:`rotate(-90 22 ${(Y0+Y1)/2})`},svg); yl.textContent='願意付的地租 →';
+  for(let u=0;u<=UMAX;u+=2){el('text',{x:px(u),y:Y0+24,'text-anchor':'middle','font-size':19,fill:'var(--muted)'},svg).textContent=u;}
+  el('text',{x:(X0+X1)/2,y:Y0+47,'text-anchor':'middle','font-size':20,'font-weight':700,fill:'var(--ink)'},svg).textContent='距離市中心 →';
+  const yl=el('text',{x:22,y:(Y0+Y1)/2,'text-anchor':'middle','font-size':20,'font-weight':700,fill:'var(--ink)',transform:`rotate(-90 22 ${(Y0+Y1)/2})`},svg); yl.textContent='願意付的地租 →';
   // 交通改善前的包絡線（虛線）
   if(L1.trans){const pts=[];for(let u=0;u<=UMAX;u+=0.05){pts.push(`${px(u)},${py(Math.max(...BIDZ.map(z=>bid(z,u,false))))}`);}el('polyline',{points:pts.join(' '),fill:'none',stroke:'var(--muted)','stroke-width':2,'stroke-dasharray':'6 5'},svg);}
   BIDZ.forEach(z=>{
@@ -478,17 +479,17 @@ function drawBidChart(){
   const bs=bounds(L1.trans);
   bs.forEach(b=>{ if(b.a>UMAX)return; const bb=Math.min(b.b,UMAX);
     el('line',{x1:px(b.a),y1:py(bid(b.z,b.a,L1.trans)),x2:px(bb),y2:py(bid(b.z,bb,L1.trans)),stroke:b.z===0?'var(--z0ink)':`var(${Z[b.z].c})`,'stroke-width':6,'stroke-linecap':'round'},svg);
-    el('rect',{x:px(b.a),y:Y0+48,width:px(bb)-px(b.a),height:18,fill:`var(${Z[b.z].c})`},svg);
-    if(px(bb)-px(b.a)>22) el('text',{x:(px(b.a)+px(bb))/2,y:Y0+57,'text-anchor':'middle','dominant-baseline':'central','font-size':13,'font-weight':900,fill:'#1A2130'},svg).textContent=b.z||'農';
-    if(b.a>0) el('line',{x1:px(b.a),y1:Y0+66,x2:px(b.a),y2:py(bid(b.z,b.a,L1.trans)),stroke:'var(--muted)','stroke-dasharray':'3 4'},svg);
+    el('rect',{x:px(b.a),y:Y0+56,width:px(bb)-px(b.a),height:20,fill:`var(${Z[b.z].c})`},svg);
+    if(px(bb)-px(b.a)>24) el('text',{x:(px(b.a)+px(bb))/2,y:Y0+66,'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-weight':900,fill:'#1A2130'},svg).textContent=b.z||'農';
+    if(b.a>0) el('line',{x1:px(b.a),y1:Y0+76,x2:px(b.a),y2:py(bid(b.z,b.a,L1.trans)),stroke:'var(--muted)','stroke-dasharray':'3 4'},svg);
   });
   // 曲線名稱
   BIDZ.forEach(z=>{ const lab={1:[0.25],2:[1.3],3:[2.4],4:[3.9],5:[6.2],0:[9.6]}[z][0]; const u=L1.trans?Math.min(lab*1.35,10.6):lab;
-    if(u>UMAX)return; el('text',{x:px(u)+6,y:py(bid(z,u,L1.trans))-10,'font-size':14,'font-weight':700,fill:z===0?'var(--z0ink)':`var(${Z[z].c})`,'paint-order':'stroke',stroke:'var(--bg)','stroke-width':4},svg).textContent=BIDNAME[z]; });
+    if(u>UMAX)return; el('text',{x:px(u)+6,y:py(bid(z,u,L1.trans))-11,'font-size':18,'font-weight':700,fill:z===0?'var(--z0ink)':`var(${Z[z].c})`,'paint-order':'stroke',stroke:'var(--bg)','stroke-width':4},svg).textContent=BIDNAME[z]; });
   // 可拖曳的距離線
   const g=el('g',{style:'cursor:ew-resize'},svg);
-  el('rect',{x:X0,y:Y1,width:X1-X0,height:Y0-Y1+76,fill:'transparent'},g);
-  el('line',{x1:px(L1.u),y1:Y1,x2:px(L1.u),y2:Y0+66,stroke:'var(--ink)','stroke-width':2.5},g);
+  el('rect',{x:X0,y:Y1,width:X1-X0,height:Y0-Y1+86,fill:'transparent'},g);
+  el('line',{x1:px(L1.u),y1:Y1,x2:px(L1.u),y2:Y0+76,stroke:'var(--ink)','stroke-width':2.5},g);
   el('circle',{cx:px(L1.u),cy:Y0,r:8,fill:'var(--ink)'},g);
   const move=e=>{const r=svg.getBoundingClientRect();const sx=(e.clientX-r.left)/r.width*600;L1.u=Math.round(clamp((sx-X0)/(X1-X0)*UMAX,0,UMAX)*10)/10;drawL1();};
   g.addEventListener('pointerdown',e=>{move(e);const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);};addEventListener('pointermove',move);addEventListener('pointerup',up);});

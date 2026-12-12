@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>/* 網站深淺色：預設淺色，跟著網站上方的切換按鈕 */(function(){var t=null;try{if(window.parent!==window)t=window.parent.document.documentElement.getAttribute("data-theme");}catch(e){}if(!t){try{t=localStorage.getItem("geo-theme");}catch(e){}}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();</script>
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; frame-src 'self' about:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -87,8 +88,8 @@ td.chg.down{color:var(--flow);font-weight:700}
 .empty{color:var(--muted);margin:0}
 .hint{font-size:.85rem;color:var(--muted);margin:0}
 svg text{font-family:inherit}
-.tick{fill:var(--muted);font-size:17px}
-.axlabel{fill:var(--ink);font-size:18px;font-weight:500}
+.tick{fill:var(--muted);font-size:23px}
+.axlabel{fill:var(--ink);font-size:23px;font-weight:500}
 .gridl{stroke:var(--grid);stroke-width:1}
 .axis{stroke:var(--axis);stroke-width:1.5}
 .rainbar{fill:var(--rain);stroke:var(--rainstroke);stroke-width:1}
@@ -100,7 +101,7 @@ svg text{font-family:inherit}
 .guide{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 5}
 .lag{stroke:var(--peak);stroke-width:2.5}
 .peakdot{fill:var(--peak);stroke:var(--paper);stroke-width:3}
-.anno{fill:var(--ink);font-size:19px;font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:6px;stroke-linejoin:round}
+.anno{fill:var(--ink);font-size:25px;font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:7px;stroke-linejoin:round}
 .anno.pk,.anno.lg{fill:var(--peak)}
 .nums{grid-area:nums;align-self:start;padding:14px 16px}
 .wrap{grid-template-areas:"head head" "chart side" "nums side" ". side";grid-template-rows:auto auto auto 1fr}
@@ -229,7 +230,7 @@ svg text{font-family:inherit}
   const YMAX=Math.ceil(maxQ/0.62/50)*50;
 
   // ---------- 座標 ----------
-  const W=1000,H=600,M={l:82,r:82,t:52,b:70};
+  const W=1000,H=600,M={l:86,r:86,t:56,b:74};
   const PW=W-M.l-M.r, PH=H-M.t-M.b;
   const xS=v=>M.l+v/T*PW;
   const yS=v=>M.t+PH*(1-v/YMAX);
@@ -241,15 +242,15 @@ svg text{font-family:inherit}
   let st='<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--peak)"/></marker></defs>';
   for(let v=0;v<=T;v+=6){const x=xS(v);
     st+=`<line class="gridl" x1="${f(x)}" y1="${M.t}" x2="${f(x)}" y2="${M.t+PH}"/>`;
-    st+=`<text class="tick" x="${f(x)}" y="${M.t+PH+26}" text-anchor="middle">${v}</text>`;}
+    st+=`<text class="tick" x="${f(x)}" y="${M.t+PH+30}" text-anchor="middle">${v}</text>`;}
   for(let v=0;v<=YMAX;v+=50){const y=yS(v);
     st+=`<line class="gridl" x1="${M.l}" y1="${f(y)}" x2="${M.l+PW}" y2="${f(y)}"/>`;
-    st+=`<text class="tick" x="${M.l-12}" y="${f(y+6)}" text-anchor="end">${v}</text>`;}
+    st+=`<text class="tick" x="${M.l-10}" y="${f(y+8)}" text-anchor="end">${v}</text>`;}
   RAIN.forEach((v,h)=>{if(!v)return;
     st+=`<rect class="rainbar" x="${f(xS(h))}" y="${M.t}" width="${f(xS(h+1)-xS(h))}" height="${f(rS(v)-M.t)}"/>`;});
   for(let v=0;v<=RAIN_MAX;v+=20){const y=rS(v);
     st+=`<line class="axis" x1="${M.l+PW}" y1="${f(y)}" x2="${M.l+PW+7}" y2="${f(y)}"/>`;
-    st+=`<text class="tick" x="${M.l+PW+12}" y="${f(y+6)}">${v}</text>`;}
+    st+=`<text class="tick" x="${M.l+PW+10}" y="${f(y+8)}">${v}</text>`;}
   st+=`<line class="axis" x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${M.t+PH}"/>`;
   st+=`<line class="axis" x1="${M.l}" y1="${M.t+PH}" x2="${M.l+PW}" y2="${M.t+PH}"/>`;
   st+=`<line class="axis" x1="${M.l+PW}" y1="${M.t}" x2="${M.l+PW}" y2="${f(rS(RAIN_MAX))}"/>`;

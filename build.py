@@ -14,6 +14,8 @@ VENDOR_TAG = '<script src="../vendor/three.r128.min.js"></script>'
 
 reg = json.load(open('registry.json', encoding='utf-8'))
 three = open('vendor/three.r128.min.js', encoding='utf-8').read()
+QR_TAG = '<script src="vendor/qrcode.js"></script>'
+qrjs = open('vendor/qrcode.js', encoding='utf-8').read()
 
 
 def safe(o):
@@ -49,6 +51,8 @@ for f in glob.glob('models/*.html') + ['template.html']:
         raise SystemExit(f'⚠ {f} 缺少資安標記（robots noindex 與 Content-Security-Policy），請照其他模型補上')
     if EXTERNAL_SCRIPT.search(src):
         raise SystemExit(f'⚠ {f} 從外部網站載入程式，請改用 vendor/ 裡的檔案')
+    if f.startswith('models/') and '網站深淺色' not in src:
+        raise SystemExit(f'⚠ {f} 缺少深淺色開頭程式（<meta charset> 後那段「網站深淺色」），請從其他模型複製過來')
 
 # 資安檢查：網站是公開的，任何像金鑰、密碼、私鑰的字串都不能放進來
 for f in glob.glob('models/*.html') + glob.glob('*.py') + glob.glob('*.md') + ['template.html', 'registry.json']:
@@ -72,7 +76,7 @@ online = t.replace('__REGISTRY__', safe(reg)).replace('__PAYLOAD__', 'null')
 open('index.html', 'w', encoding='utf-8').write(online)
 
 payload = {m['id']: offline(open(f"models/{m['id']}.html", encoding='utf-8').read()) for m in reg['models']}
-single = FONT_LINK.sub('', t).replace('__REGISTRY__', safe(reg)).replace('__PAYLOAD__', safe(payload))
+single = FONT_LINK.sub('', t).replace(QR_TAG, '<script>' + qrjs.replace('</script', '<\\/script') + '</script>').replace('__REGISTRY__', safe(reg)).replace('__PAYLOAD__', safe(payload))
 open('geo-models.html', 'w', encoding='utf-8').write(single)
 
 print('index.html', len(online.encode()), 'bytes')

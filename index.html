@@ -2,11 +2,13 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>/* 網站深淺色：預設淺色，每台電腦記住自己的選擇 */(function(){var t=null;try{t=localStorage.getItem("geo-theme");}catch(e){}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();</script>
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; frame-src 'self' about:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>地理模型教室</title>
+<meta name="claude:search" content="國中、高中地理課用的互動模型網站，收錄水文、氣候、地形、人文、地理資訊等主題的模型與動畫。選一個主題點開就能投影講解，每個模型有說明卡，也能顯示 QR code 讓學生用手機打開。預設淺色、可切換深色，像一套教學用的模擬器合集。">
 <link rel="stylesheet" href="vendor/fonts.css">
 <style>
 :root{
@@ -74,6 +76,8 @@ kbd{font-family:inherit;font-size:13px;border:1px solid var(--line);border-botto
   .item .open{grid-column:2;justify-self:start;margin-top:8px}
   .item .keys{display:none}
 }
+.theme-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.hero .theme-btn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:clamp(16px,3vw,32px);z-index:1}
 footer{max-width:1120px;margin:0 auto;padding:0 clamp(20px,5vw,48px) 40px;color:var(--muted);font-size:14px}
 
 /* ---------- 模型播放畫面 ---------- */
@@ -85,7 +89,8 @@ footer{max-width:1120px;margin:0 auto;padding:0 clamp(20px,5vw,48px) 40px;color:
 .bar .ttl{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .ttl i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
 .bar .hint{color:var(--muted);font-size:13px}
-@media (max-width:640px){.bar .hint{display:none}}
+@media (max-width:900px){.bar .hint{display:none}}
+@media (max-width:600px){.bar{gap:8px;padding:0 8px}.bar button{padding:4px 10px}}
 .viewer iframe{flex:1;width:100%;border:0;background:var(--paper)}
 .card{position:absolute;top:56px;right:12px;z-index:2;width:min(420px,calc(100% - 24px));max-height:calc(100% - 72px);overflow:auto;
   background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:16px 20px;
@@ -96,6 +101,18 @@ footer{max-width:1120px;margin:0 auto;padding:0 clamp(20px,5vw,48px) 40px;color:
 .card p{margin:0}
 .card .src{color:var(--muted);font-size:14px}
 body.viewing{overflow:hidden}
+.bar .theme-btn{border-radius:8px;padding:4px 14px;background:transparent}
+.qr{position:absolute;inset:48px 0 0;z-index:3;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--paper) 82%,transparent);padding:16px}
+.qr[hidden]{display:none}
+.qr-box{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:20px 28px 22px;box-shadow:0 10px 30px rgba(0,0,0,.18);
+  display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%;overflow:auto;text-align:center}
+.qr-box h4{margin:0;font-family:var(--serif);font-size:24px}
+.qr-code{width:min(52vh,380px);aspect-ratio:1;background:#fff;border-radius:8px}
+.qr-code svg{display:block;width:100%;height:100%}
+.qr-url{font-size:18px;font-weight:700;word-break:break-all;user-select:all}
+.qr-note{margin:0;color:var(--muted);font-size:16px}
+.qr-box .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.qr-box button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 18px;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){
   .hero svg path{stroke-dasharray:2400;stroke-dashoffset:2400;animation:draw 2.4s ease-out forwards}
   @keyframes draw{to{stroke-dashoffset:0}}
@@ -105,6 +122,7 @@ body.viewing{overflow:hidden}
 <body>
 <header class="hero">
   <svg id="contours" aria-hidden="true"></svg>
+  <button class="theme-btn" id="themeHome" type="button"></button>
   <div class="hero-inner">
     <h1>地理模型教室</h1>
     <p class="lede">國中、高中地理課堂用的互動模型與動畫。選一個主題，點開就能直接投影講解。</p>
@@ -123,13 +141,25 @@ body.viewing{overflow:hidden}
     <div class="ttl" id="vtitle"></div>
     <span class="hint"><kbd>Esc</kbd> 回首頁</span>
     <button id="info" type="button" aria-expanded="false" aria-controls="card">說明卡</button>
+    <button id="share" type="button" aria-expanded="false" aria-controls="qr">給學生</button>
+    <button class="theme-btn" id="themeBar" type="button"></button>
     <button id="fs" type="button">全螢幕</button>
   </div>
   <aside class="card" id="card" hidden></aside>
+  <div class="qr" id="qr" hidden>
+    <div class="qr-box" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+      <h4 id="qrTitle">用手機掃描，打開這個模型</h4>
+      <div class="qr-code" id="qrCode"></div>
+      <div class="qr-url" id="qrUrl"></div>
+      <p class="qr-note">學生的手機或平板打開後，就是同一個模型。</p>
+      <div class="row"><button id="qrCopy" type="button">複製連結</button><button id="qrClose" type="button">關閉</button></div>
+    </div>
+  </div>
   <iframe id="frame" title="模型內容" allow="fullscreen" allowfullscreen></iframe>
 </section>
 
 <!-- 主題與模型清單：新增模型時只要在這裡加一筆 -->
+<script src="vendor/qrcode.js"></script>
 <script id="registry" type="application/json">{"topics": [{"id": "hydro", "name": "水文", "color": "--t-hydro"}, {"id": "climate", "name": "氣候", "color": "--t-climate"}, {"id": "landform", "name": "地形", "color": "--t-landform"}, {"id": "human", "name": "人文", "color": "--t-human"}, {"id": "urban", "name": "都市／聚落", "color": "--t-human"}, {"id": "gis", "name": "地理資訊", "color": "--t-gis"}], "models": [{"id": "lingxun", "topic": "hydro", "icon": "🧊", "title": "凌汛：河裡的冰為什麼會淹水", "desc": "逐步動畫說明凌汛成因，比較黃河寧蒙河段與山東河段，並介紹發生季節與災害影響。", "keys": "<kbd>→<\/kbd> 下一步　<kbd>←<\/kbd> 上一步　<kbd>R<\/kbd> 重播", "level": "高中", "unit": "選修 社會環境議題 第2章 自然災害與土地退化（龍騰）", "goals": ["說明凌汛的成因：河流由低緯流向高緯，上下游結冰與解凍時間不同", "比較黃河寧蒙河段與山東河段的凌汛", "了解凌汛發生的季節（初冬封河、初春開河）與災害"], "steps": ["先播放「凌汛是什麼」，請學生猜冰從哪裡來", "播到「關鍵：從低緯流向高緯」時暫停，讓學生預測下游會發生什麼", "播完「如果河流反過來流呢？」後，請學生說明差異", "用「重點整理」收尾"], "source": "河段與地名依黃河實際位置簡化繪製；冰凌過程為示意動畫。"}, {"id": "hydrograph", "topic": "hydro", "icon": "🌊", "title": "水文歷線：土地利用如何改變河川流量", "desc": "勾選都市化、森林砍伐、滯洪池，對照原始歷線，觀察洪峰、滯後時間與基流的變化。", "keys": "<kbd>1<\/kbd><kbd>2<\/kbd><kbd>3<\/kbd> 切換情境　<kbd>L<\/kbd> 圖說　<kbd>R<\/kbd> 全部取消", "level": "高中", "unit": "選修 社會環境議題 第2章 自然災害與土地退化（龍騰）", "goals": ["讀懂水文歷線：洪峰、滯後時間、漲水段、退水段、基流", "比較都市化、森林砍伐、滯洪池對河川流量的影響"], "steps": ["先只看原始歷線，請學生指出洪峰與滯後時間", "按 1 加入都市化，請學生描述曲線怎麼變、為什麼", "按 2、3 加入其他情境，對照數值比較表", "請學生提出降低淹水風險的做法"], "source": "理想化模型，數值為教學示意，非特定流域實測。"}, {"id": "contour", "topic": "landform", "icon": "⛰️", "title": "等高線地形圖：從 3D 地形到平面地圖", "desc": "水面上升看等高線怎麼來，比較疏密與坡度，判讀山峰、鞍部、山谷，認識五大地形（平原、盆地、台地、丘陵、山地）、動手畫剖面圖，最後五組上台闖關。", "keys": "<kbd>1<\/kbd>–<kbd>6<\/kbd> 切換單元　<kbd>T<\/kbd> 從正上方看　<kbd>→<\/kbd> 下一步／下一題　<kbd>R<\/kbd> 本單元重來（闖關遊戲除外）", "level": "國中、高中", "unit": "高一上 地理(一) 第2章 地圖（龍騰）；國中 地形單元", "goals": ["理解等高線的畫法（水面上升留下水痕）", "由等高線疏密判斷坡度", "判讀山峰、鞍部、山谷、山脊等地形與五大地形", "練習畫剖面圖"], "steps": ["用「等高線怎麼來」讓水面逐步上升", "切換「疏密與坡度」比較陡坡與緩坡", "在「地形判讀」讓學生指認地形", "最後用「闖關遊戲」分組比賽"], "source": "地形為理想化模型；3D 高度放大約 3 倍以便觀察。"}, {"id": "typhoon", "topic": "climate", "icon": "🌀", "title": "颱風路徑與迎風、背風", "desc": "選代表路徑、歷史颱風或自己畫路徑，分成「雨量圖」與「風力圖」兩張圖，看颱風接近、登陸、越過中央山脈時，哪裡是迎風面、背風面；可加入西南氣流、共伴效應與焚風。", "keys": "<kbd>空白鍵<\/kbd> 播放／暫停　<kbd>R<\/kbd> 重播　<kbd>1<\/kbd><kbd>2<\/kbd><kbd>3<\/kbd> 切換代表路徑／歷史颱風／自己畫　<kbd>F<\/kbd> 全螢幕", "level": "國中、高中", "unit": "高一上 地理(一) 第5章 氣候系統（龍騰）；國中 臺灣的氣候", "goals": ["依颱風中心位置與逆時針環流，推出臺灣各地吹什麼風", "了解中央山脈會改變颱風環流：颱風在東方時東部多為迎風面，越過山脈後才轉為背風", "判斷迎風面與背風面的降雨差異，認識沿山強風與地形遮蔽", "認識西南氣流、共伴效應與焚風"], "steps": ["選一條代表路徑播放，請學生先預測哪裡雨大", "暫停在颱風接近時，對照風向箭頭說明迎風、背風", "切到「風力圖」，比較風大的地方和雨大的地方是否相同", "加入西南氣流或東北季風，比較降雨變化", "用歷史颱風（如莫拉克、象神）驗證"], "source": "代表路徑為依中央氣象署分類（第1、2、3、6、7類）繪製的示意路徑；歷史颱風座標取自 IBTrACS（賀伯、尼伯特）、日本氣象廳（象神）、JTWC（納莉）與中央氣象署警報（莫拉克），納莉、莫拉克路徑為近似。風速、雨量為依迎風背風規則推算的教學示意（近中心 80／150 公里、山脈高度 1400 公尺等為教學設定，非氣象署標準），未模擬氣流繞山，僅供教學。"}, {"id": "interpolation", "topic": "gis", "icon": "📍", "title": "空間內插：從測站到等雨量線", "desc": "從測站的點資料，經切網格、推估，畫出連續分布與等值線；可切換降水量、氣溫、PM2.5，也能自己增刪測站。", "keys": "講解步驟 1 點資料 → 2 切網格 → 3 推估 → 4 等值線（<kbd>←<\/kbd><kbd>→<\/kbd> 或 <kbd>1<\/kbd>–<kbd>4<\/kbd> 切換，<kbd>R<\/kbd> 測站還原並回第 1 步）；可拖曳、新增測站", "level": "高中", "unit": "選修 空間資訊科技 第2章 地理資料的獲取與處理；延伸：高一上 地理(一) 第3章 地理資訊（龍騰；模型引用課本圖 2-27）", "goals": ["區分空間資料與屬性資料，了解測站只有「點」的資料", "說明空間內插的步驟：切網格、推估、畫等值線", "理解測站數量與分布會影響推估結果"], "steps": ["先看測站點資料，問學生兩站之間的學校雨量是多少", "依序播放講解步驟 1 到 4", "切換氣溫或 PM2.5，比較不同資料", "用「挑戰：少少的測站」讓學生預測再對答案"], "source": "測站資料依課本圖 2-27 的圖面分級與色階判讀。"}, {"id": "meancenter", "topic": "gis", "icon": "🎯", "title": "平均中心、標準距離與熱區地圖", "desc": "以嘉義市國小、高中算出平均中心、加權平均中心與標準距離，比較兩者的集中與分散；再把補習班的點資料做成熱區地圖，與國小套疊。", "keys": "講解步驟 1 點變座標 → 2 平均中心 → 3 標準距離 → 4 兩者比較（<kbd>←<\/kbd><kbd>→<\/kbd> 或 <kbd>1<\/kbd>–<kbd>4<\/kbd> 切換，<kbd>R<\/kbd> 資料還原並回第 1 步）；另有熱區地圖與挑戰模式", "level": "高中", "unit": "選修 空間資訊科技 第2章 地理資料的獲取與處理；延伸：高一上 地理(一) 第3章 地理資訊（龍騰；模型引用課本圖 2-32、2-33、2-34、2-37、2-38）", "goals": ["用 X、Y 座標平均求出平均中心，並比較加權平均中心", "用標準距離描述分布的分散程度", "比較嘉義市國小與高中的分布型態", "理解熱區地圖如何將離散型點資料轉換成連續型面資料，並用套疊找出補習班的群聚處"], "steps": ["先點幾間學校看座標", "步驟 2 用「兩者比較」看加權前後差多少", "步驟 3 畫出標準距離的圓", "步驟 4 比較國小與高中", "切到「熱區地圖」，產生熱區、調整計算範圍，再與國小套疊", "學生上機：挑戰模式"], "source": "學校位置依課本圖 2-33、補習班依圖 2-34 判讀；國小學生數依圖 2-38 分級取代表值；高中學生數為 114 年度各校總人數（依地址對應，2 點未對應以 1,000 人推估）。"}, {"id": "dtmhydro", "topic": "gis", "icon": "🏞️", "title": "DTM 水系萃取步驟機", "desc": "以大豹溪的網格高程，依序算出流向（D8）、匯流累積量，再用門檻值萃取水系、點出水口圈出集水區；可切換一般網格與高解析度，另有判斷流向、預測集水區、累積量最大處三關挑戰。", "keys": "講解步驟 1 取得 DTM → 2 計算流向 → 3 匯流累積 → 4 水系與集水區；<kbd>←<\/kbd><kbd>→<\/kbd> 或 <kbd>1<\/kbd>–<kbd>4<\/kbd> 切換　<kbd>R<\/kbd> 回第 1 步", "level": "高中", "unit": "選修 空間資訊科技 第2章 地理資料的獲取與處理；延伸：高一上 地理(一) 第3章 地理資訊（龍騰；模型引用課本圖 2-28）", "goals": ["了解數值地形模型（DTM）以網格記錄高程", "用相鄰網格的高程差與距離（斜角 ×1.41）判斷流向", "理解匯流累積量是流進該格的上游格數", "說明門檻值如何影響水系疏密，並由出水口取得集水區範圍"], "steps": ["步驟 1 點格子看 3×3 高程數字，可疊等高線", "步驟 2、3 先用小網格示範計算，再套到大豹溪", "步驟 4 拖曳門檻值看水系變密或變疏，點河道換出水口", "切到「高解析度」對照課本圖，比較網格粗細的差別", "學生上機：挑戰模式三關"], "source": "高程依課本圖 2-28 的分層設色換算為 100 × 71 與 250 × 177 兩種網格（示意值，約 100～1,700 m），水系與集水區由模型自行計算。"}, {"id": "classify", "topic": "gis", "icon": "🎨", "title": "資料分級比較器：同樣的資料，分級不同，地圖就不同", "desc": "把臺灣各縣市的老年人口比例（圖 2-48）或新住民人口比例（表 2-4）分成五組，比較等量、等距、自訂三種分級的地圖；上機時拖曳數線上的分界線，地圖即時重新上色，也可當成「自行設計組距」的操作工具。", "keys": "講解步驟 1 認識資料 → 2 等量 → 3 等距 → 4 自訂 → 5 三圖比較（<kbd>←<\/kbd><kbd>→<\/kbd> 切換，<kbd>R<\/kbd> 回第 1 步）；上機可拖曳分界線；挑戰有猜分級法、任務關卡、想強調什麼就怎麼分、用數字檢驗", "level": "高中", "unit": "選修 空間資訊科技 第2章 第3節 空間資訊呈現；延伸：高一上 地理(一) 第3章 地理資訊（龍騰；模型引用課本圖 2-48、表 2-4）", "goals": ["說明等量、等距、自訂三種分級方式的作法與適用情況", "理解同一份資料因分級方式不同，地圖呈現的結果就不同", "能依地圖主題自行設計組距，將資料分成五組並完成表 2-4"], "steps": ["步驟 1～2 先看排序後的資料，再看等量分級，找出數值很接近卻被分到不同組的縣市", "步驟 3 看等距分級的級距與各組縣市數", "步驟 4 看自訂分級的門檻", "步驟 5 三圖並排，點縣市比較它在三種分級裡的組別", "學生上機：自己設計組距並複製表格，再選做挑戰關卡"], "source": "老年人口比例取自內政部「113年各縣市主要內政統計指標」（65歲以上人口比率），與課本圖 2-48 核對相符；新住民人口比例取自課本表 2-3、表 2-4；縣市界取自 taiwan-atlas。"}, {"id": "statmap", "topic": "gis", "icon": "🗺️", "title": "統計地圖工作室：自己做臺灣、越南的統計地圖", "desc": "輸入、貼上或上傳資料（CSV、Excel），畫出臺灣 22 縣市或越南 34 省市（也有 63 省舊制）的面量圖、比例符號圖、點子圖、圓餅／長條圖；可兩張並排比較、面量圖疊比例符號，拖曳數線調整分級；地圖可放大縮小，圓餅圖可拖曳、自動錯開；ColorBrewer 配色與三種地圖風格，選錯圖種會提醒，下載前有作品檢核表。", "keys": "<kbd>1<\/kbd><kbd>2<\/kbd><kbd>3<\/kbd> 換底圖　<kbd>4<\/kbd>～<kbd>7<\/kbd> 換地圖種類　<kbd>←<\/kbd><kbd>→<\/kbd> 上一步／下一步　<kbd>＋<\/kbd><kbd>－<\/kbd><kbd>0<\/kbd> 放大、縮小、整張　<kbd>N<\/kbd> 標籤　<kbd>R<\/kbd> 設定重來　<kbd>F<\/kbd> 全螢幕", "level": "高中", "unit": "選修 空間資訊科技 第2章 第3節 空間資訊呈現（上機實作）；延伸：高一上 地理(一) 第3章 地理資訊（龍騰）", "goals": ["依資料性質選擇統計地圖：比率、密度用面量圖；總量用比例符號圖或點子圖；結構用圓餅圖", "理解總量資料直接畫成面量圖會造成誤導，能把總量除以面積算成密度", "能為面量圖選擇級數、分級方法與合適的配色（單色漸層、雙向色）", "完成一張具備圖名、圖例、指北針、比例尺、資料來源的統計地圖"], "steps": ["老師示範：載入臺灣範例，用「老年人口比例」畫面量圖，拖曳「資料分布」數線上的分界線，看地圖怎麼變", "按「並排比較」：越南左圖畫人口密度、右圖畫人口規模，討論為什麼總量不適合面量圖", "學生下載空白 Excel 範本，上網找資料填好後上傳，自己選圖種、配色與地圖風格", "改圖名、副標題（年份）與資料來源，依作品檢核表修正後下載 PNG 交作業", "進階：比例符號圖疊上面量圖底色；或把越南 63 省資料「合併成 34 省」，討論為什麼比率不能直接相加"], "source": "縣市界取自 taiwan-atlas（內政部）；越南省界取自 Nguyễn Duy Liêm（2025）Vietnam GIS Data（越南官方地圖），南海群島依越南官方行政區劃繪製；越南人口與面積依越南國會第 202/2025/QH15 號決議，「人口規模」含換算的暫住人口，各省加總約 1.14 億，高於實際總人口；臺灣老年人口比例、新住民人口比例同「資料分級比較器」（課本圖 2-48、表 2-4）。配色依 ColorBrewer。邊界經簡化，僅供教學示意。"}, {"id": "population", "topic": "human", "icon": "👥", "title": "人口金字塔與人口轉型", "desc": "拉桿調出生率、死亡率，看金字塔一步步變形；再用聯合國資料比較臺灣、越南等 8 國 1950–2100 的人口變化，最後做判讀練習。", "keys": "<kbd>1<\/kbd><kbd>2<\/kbd><kbd>3<\/kbd> 切換分頁　<kbd>←<\/kbd><kbd>→<\/kbd> 上一步／下一步（年份 ±5）　<kbd>空白鍵<\/kbd> 自動播放　<kbd>R<\/kbd> 重來", "level": "高中", "unit": "高一下 地理(二) 第1章 人口（龍騰）", "goals": ["從人口金字塔的形狀，推回出生率、死亡率的高低，判斷人口轉型的階段", "說明人口轉型各階段出生率、死亡率的變化與人口成長的關係", "計算並解讀扶養比、老化指數，比較臺灣、越南與其他國家的少子化與高齡化", "理解同一世代會隨時間在金字塔中往上移動，今天的出生數決定未來的人口結構"], "steps": ["分頁 1：先按「自動播放」走完一次人口轉型，請學生注意死亡率先降、出生率後降", "分頁 1：按 一～五 切換各階段範例，請學生預測下一個 5 年金字塔會怎麼變，再按 → 驗證", "分頁 2：選臺灣，點 1980 年前後出生的那一層，拉到 2050 看他們變成老年人口；釘選後切到越南比較", "分頁 3：全班一起判讀，每題先讓學生舉手選答，再看解說"], "source": "真實國家資料：聯合國《世界人口展望 2024》中推估（2023 年以前為估計值，2024 年起為推估；臺灣以「臺灣」標示）。實驗室分頁為理想化模型：不含遷移、每步 5 年，死亡年齡模式取自聯合國生命表，僅供教學示意。"}, {"id": "centralplace", "topic": "urban", "icon": "🏙️", "title": "中地理論：西貢開店大亨", "desc": "在均質平原上看商閾與商品圈，判斷有利可圖、收支相抵或倒閉；把商品分成低級、中級、高級；看店一家一家開、市場區越縮越小；圓形市場區變成六邊形、高級與低級中地如何分層；再回到胡志明市看人口分布與河流的影響，以及交通、外送、網購帶來的變化；最後把模型排出的店和真實的超市、購物中心、大型醫院疊在一起對照。地圖可滾輪或雙指縮放。最後個人闖關，或 2～6 組輪流開店搶顧客。", "keys": "講解步驟 1 商閾與商品圈 → 2 商品等級 → 3 一家一家開店 → 4 圓形變六邊形 → 5 高級與低級中地 → 6 胡志明市：同一家店 → 7 胡志明市：市場區 → 8 現代的變化 → 9 真實分布對照（<kbd>←<\/kbd><kbd>→<\/kbd> 切換）；步驟 9 按 <kbd>1<\/kbd>–<kbd>3<\/kbd> 切換商品；<kbd>R<\/kbd> 重來、<kbd>F<\/kbd> 全螢幕；地圖可滾輪、雙指縮放與拖曳；另有個人挑戰 4 關、分組對戰（2～6 組，4 回合）", "level": "高中", "unit": "高一下 地理(二) 第2章 聚落（中地體系）（龍騰）", "goals": ["說明商閾與商品圈的意義，判斷店家有利可圖、收支相抵或倒閉", "依購買次數、價格、商閾與商品圈區分低級、中級、高級商品", "說明店家增加時市場區縮小、六邊形市場區與高級、低級中地的形成（克里斯圖勒中地理論）", "說明真實世界的人口分布、河流，以及交通、外送、網購如何改變市場區，並比較模型與真實店家分布的異同"], "steps": ["步驟 1 調人口密度與交通成本，看三種狀態；步驟 2 學生上台分類商品卡", "步驟 3 按「再開一家」或自動播放，看甲店市場區縮小；步驟 4、5 切換圓形到六邊形，再開關三層市場區", "步驟 6～8 回到胡志明市：搬店比較、平均與真實人口、交通／外送／網購", "步驟 9 對照真實分布：切換三種商品與「模型／真實／疊在一起」，先讓學生回答哪裡相符、哪裡不符、為什麼，再點題目看參考答案", "學生上機：個人挑戰 4 關；或大屏分組對戰"], "source": "人口取自 2019 年人口普查（各郡縣，郡內以平均分布計）；行政界線取自 dvhcvn（2019 年版），Thủ Đức 市為原第 2、9 郡與守德郡合併的範圍；河流與水域取自 OpenStreetMap（2014 年擷取，未涵蓋 Củ Chi 北部與 Cần Giờ 南部），海岸取自 Natural Earth。步驟 9 的超市、購物中心、醫院位置取自 OpenStreetMap（2026 年 11 月擷取，© OpenStreetMap 貢獻者，ODbL 授權；由志願者標註，可能不完整），大型醫院為名稱是醫院且有維基百科條目者。商品的商閾、商品圈、過河距離與現代情境的倍數為模型設定值；距離以直線計算。"}, {"id": "urban", "topic": "urban", "icon": "🏘️", "title": "都市內部空間結構：同心圓、扇形、多核心", "desc": "拖曳距離看地租曲線怎麼排出同心圓，加上交通改善、幹道看都市變形；並排比較同心圓、扇形、多核心；動畫看侵入與承繼；比較郊區化、市中心衰退、都市更新、仕紳化；最後在芝加哥、臺北、高雄、胡志明市地圖上套同心圓、判斷比較像哪個模式。另有個人挑戰 3 關，或 2～6 組分組對戰。", "keys": "講解步驟 1 地價與土地利用 → 2 三種模式比較 → 3 侵入與承繼 → 4 都市發展問題 → 5 對照真實城市（<kbd>←<\/kbd><kbd>→<\/kbd> 或 <kbd>1<\/kbd>–<kbd>5<\/kbd> 切換）；另有個人挑戰 3 關（拖拉分區、判斷模式、都市規劃師）、分組對戰（2～6 組，4 回合）", "level": "高中", "unit": "高一下 地理(二) 第3章 都市（龍騰）", "goals": ["說明地價與土地利用的關係：各種用途依付租能力競租土地", "說明同心圓、扇形、多核心模式的提出者、年代、假設與分區", "說明侵入與承繼如何讓都市一圈圈往外擴張", "認識郊區化、市中心衰退、都市更新、仕紳化等都市發展問題", "用三種模式比較芝加哥、臺北、高雄、胡志明市的都市結構"], "steps": ["步驟 1 拖曳距離線，再打開「交通改善」「往東開一條幹道」", "步驟 2 先切「三個並排」比較，再點各區看說明", "步驟 3 逐階段播放侵入與承繼", "步驟 4 每個問題先看「之前」再看「之後」，用討論題收尾", "步驟 5 切換四個城市、套上同心圓，請學生判斷比較像哪個模式", "學生上機：個人挑戰 3 關；或大屏分組對戰"], "source": "地租曲線、模式圖、侵入與承繼、都市問題的圖與數值皆為教學示意；分區名稱用一般高中教材說法，尚待對照龍騰課本。芝加哥社區界取自 click_that_hood、密西根湖取自 Natural Earth；臺北、高雄行政界取自 taiwan-atlas；胡志明市沿用中地理論模型的行政界與水域；各地點座標查自維基百科，同心圓大小為示意。"}]}</script>
 <script id="payload" type="application/json">null</script>
 <script>
@@ -140,6 +170,24 @@ const SRC=JSON.parse(document.getElementById('payload').textContent);
 const $=id=>document.getElementById(id);
 const topicOf=id=>REG.topics.find(t=>t.id===id);
 let filter='all';
+/* 給學生的網址一律用正式網站，離線版投影時學生也能用手機打開 */
+const SITE='https://tomogeo.github.io/geo-models/';
+
+/* 深淺色：預設淺色，按鈕切換後記在這台電腦，模型一起切換 */
+function theme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
+function paintThemeBtns(){
+  const dark=theme()==='dark', label=dark?'改成淺色':'改成深色';
+  ['themeHome','themeBar'].forEach(id=>{ const b=$(id); b.textContent=label; b.setAttribute('aria-label',dark?'目前深色，按一下改成淺色':'目前淺色，按一下改成深色'); });
+}
+function toggleTheme(){
+  const t=theme()==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  try{ localStorage.setItem('geo-theme',t); }catch(_){}
+  paintThemeBtns();
+  if(current) loadFrame(current);   /* 模型重新載入，才會換成新的顏色 */
+}
+$('themeHome').onclick=toggleTheme; $('themeBar').onclick=toggleTheme;
+paintThemeBtns();
 
 /* 首頁等高線 */
 (function(){
@@ -189,23 +237,26 @@ function openModel(id){
   const t=topicOf(m.topic);
   $('vtitle').innerHTML=`<i style="--c:var(${t.color})"></i>${m.title}`;
   $('viewer').style.setProperty('--c',`var(${t.color})`);
-  const f=$('frame'); if(SRC) f.srcdoc=SRC[id]; else f.src='models/'+encodeURIComponent(id)+'.html';
-  renderCard(m);
+  loadFrame(id);
+  renderCard(m); closeQR();
   $('viewer').classList.add('on'); document.body.classList.add('viewing');
   document.title=m.title+'｜地理模型教室';
+}
+function loadFrame(id){
+  const f=$('frame'); if(SRC) f.srcdoc=SRC[id]; else f.src='models/'+encodeURIComponent(id)+'.html';
 }
 function closeModel(){
   current=null; $('viewer').classList.remove('on'); document.body.classList.remove('viewing');
   const f=$('frame'); if(SRC) f.srcdoc=''; else f.removeAttribute('src'); f.src='about:blank';
-  $('card').hidden=true; $('info').setAttribute('aria-expanded','false');
+  $('card').hidden=true; $('info').setAttribute('aria-expanded','false'); closeQR();
   document.title='地理模型教室';
-  if(document.fullscreenElement)try{document.exitFullscreen();}catch(_){}
+  if(fsEl())try{exitFS();}catch(_){}
 }
 $('frame').addEventListener('load',()=>{
   const f=$('frame'); if(!current)return;
   try{
     f.contentWindow.focus();
-    f.contentDocument.addEventListener('keydown',e=>{ if(e.key!=='Escape'||f.contentDocument.fullscreenElement||isTyping(e.target))return; setTimeout(()=>{ if(!e.defaultPrevented) goHome(); },0); });
+    f.contentDocument.addEventListener('keydown',e=>{ if(e.key!=='Escape'||f.contentDocument.fullscreenElement||isTyping(e.target))return; if(!$('qr').hidden){closeQR();return;} setTimeout(()=>{ if(!e.defaultPrevented) goHome(); },0); });
     /* F 全螢幕：在模型自己的按鍵處理之前接手，所有模型一致把整個播放畫面全螢幕 */
     f.contentWindow.addEventListener('keydown',e=>{ if(!isFKey(e)||isTyping(e.target))return; e.preventDefault(); e.stopImmediatePropagation(); $('fs').click(); },true);
   }catch(_){}
@@ -228,10 +279,40 @@ function renderCard(m){
     (m.keys?`<h4>快捷鍵</h4><p>${m.keys}</p>`:'')+
     (m.source?`<h4>資料來源與簡化說明</h4><p class="src">${esc(m.source)}</p>`:'');
 }
-$('info').onclick=()=>{const c=$('card'); c.hidden=!c.hidden; $('info').setAttribute('aria-expanded',String(!c.hidden)); if(c.hidden) try{$('frame').contentWindow.focus();}catch(_){} };
-$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():$('viewer').requestFullscreen();}catch(_){} setTimeout(()=>{try{$('frame').contentWindow.focus();}catch(_){}},200);};
-document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';});
-document.addEventListener('keydown',e=>{ if(current&&isFKey(e)&&!isTyping(e.target)){ e.preventDefault(); $('fs').click(); return; } if(e.key!=='Escape'||!current||document.fullscreenElement)return; if(!$('card').hidden){$('info').click();return;} goHome(); });
+$('info').onclick=()=>{const c=$('card'); c.hidden=!c.hidden; if(!c.hidden) closeQR(); $('info').setAttribute('aria-expanded',String(!c.hidden)); if(c.hidden) try{$('frame').contentWindow.focus();}catch(_){} };
+/* 全螢幕：iPhone 等不支援的裝置就不顯示按鈕 */
+function fsEl(){ return document.fullscreenElement||document.webkitFullscreenElement||null; }
+function exitFS(){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
+const FS_OK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+if(!FS_OK) $('fs').hidden=true;
+$('fs').onclick=()=>{ if(!FS_OK)return; try{ if(fsEl()) exitFS(); else { const v=$('viewer'); (v.requestFullscreen||v.webkitRequestFullscreen).call(v); } }catch(_){} setTimeout(()=>{try{$('frame').contentWindow.focus();}catch(_){}},200);};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{$('fs').textContent=fsEl()?'離開全螢幕':'全螢幕';}));
+
+/* 給學生：QR code 與連結，打開網站裡的同一個模型頁 */
+function openQR(){
+  if(!current)return;
+  const url=SITE+'#'+encodeURIComponent(current);
+  $('qrUrl').textContent=url.replace(/^https:\/\//,'');
+  try{ const q=qrcode(0,'M'); q.addData(url); q.make(); $('qrCode').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true}); }
+  catch(_){ $('qrCode').innerHTML=''; }
+  $('qrCopy').textContent='複製連結';
+  $('card').hidden=true; $('info').setAttribute('aria-expanded','false');
+  $('qr').hidden=false; $('share').setAttribute('aria-expanded','true'); $('qrClose').focus();
+}
+function closeQR(){
+  if($('qr').hidden)return;
+  $('qr').hidden=true; $('share').setAttribute('aria-expanded','false');
+  try{$('frame').contentWindow.focus();}catch(_){}
+}
+$('share').onclick=()=>$('qr').hidden?openQR():closeQR();
+$('qrClose').onclick=closeQR;
+$('qr').onclick=e=>{ if(e.target===$('qr')) closeQR(); };
+$('qrCopy').onclick=()=>{
+  const url=SITE+'#'+encodeURIComponent(current||'');
+  const done=()=>{$('qrCopy').textContent='已複製';};
+  try{ navigator.clipboard.writeText(url).then(done,()=>{}); }catch(_){}
+};
+document.addEventListener('keydown',e=>{ if(current&&isFKey(e)&&!isTyping(e.target)){ e.preventDefault(); $('fs').click(); return; } if(e.key!=='Escape'||!current||fsEl())return; if(!$('qr').hidden){closeQR();return;} if(!$('card').hidden){$('info').click();return;} goHome(); });
 function route(){ const id=decodeURIComponent(location.hash.slice(1)); id?openModel(id):closeModel(); }
 window.addEventListener('hashchange',route);
 

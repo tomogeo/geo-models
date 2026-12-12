@@ -2,11 +2,13 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>/* 網站深淺色：預設淺色，每台電腦記住自己的選擇 */(function(){var t=null;try{t=localStorage.getItem("geo-theme");}catch(e){}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();</script>
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; frame-src 'self' about:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>地理模型教室</title>
+<meta name="claude:search" content="國中、高中地理課用的互動模型網站，收錄水文、氣候、地形、人文、地理資訊等主題的模型與動畫。選一個主題點開就能投影講解，每個模型有說明卡，也能顯示 QR code 讓學生用手機打開。預設淺色、可切換深色，像一套教學用的模擬器合集。">
 <link rel="stylesheet" href="vendor/fonts.css">
 <style>
 :root{
@@ -74,6 +76,8 @@ kbd{font-family:inherit;font-size:13px;border:1px solid var(--line);border-botto
   .item .open{grid-column:2;justify-self:start;margin-top:8px}
   .item .keys{display:none}
 }
+.theme-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.hero .theme-btn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:clamp(16px,3vw,32px);z-index:1}
 footer{max-width:1120px;margin:0 auto;padding:0 clamp(20px,5vw,48px) 40px;color:var(--muted);font-size:14px}
 
 /* ---------- 模型播放畫面 ---------- */
@@ -85,7 +89,8 @@ footer{max-width:1120px;margin:0 auto;padding:0 clamp(20px,5vw,48px) 40px;color:
 .bar .ttl{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .ttl i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
 .bar .hint{color:var(--muted);font-size:13px}
-@media (max-width:640px){.bar .hint{display:none}}
+@media (max-width:900px){.bar .hint{display:none}}
+@media (max-width:600px){.bar{gap:8px;padding:0 8px}.bar button{padding:4px 10px}}
 .viewer iframe{flex:1;width:100%;border:0;background:var(--paper)}
 .card{position:absolute;top:56px;right:12px;z-index:2;width:min(420px,calc(100% - 24px));max-height:calc(100% - 72px);overflow:auto;
   background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:16px 20px;
@@ -96,6 +101,18 @@ footer{max-width:1120px;margin:0 auto;padding:0 clamp(20px,5vw,48px) 40px;color:
 .card p{margin:0}
 .card .src{color:var(--muted);font-size:14px}
 body.viewing{overflow:hidden}
+.bar .theme-btn{border-radius:8px;padding:4px 14px;background:transparent}
+.qr{position:absolute;inset:48px 0 0;z-index:3;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--paper) 82%,transparent);padding:16px}
+.qr[hidden]{display:none}
+.qr-box{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:20px 28px 22px;box-shadow:0 10px 30px rgba(0,0,0,.18);
+  display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%;overflow:auto;text-align:center}
+.qr-box h4{margin:0;font-family:var(--serif);font-size:24px}
+.qr-code{width:min(52vh,380px);aspect-ratio:1;background:#fff;border-radius:8px}
+.qr-code svg{display:block;width:100%;height:100%}
+.qr-url{font-size:18px;font-weight:700;word-break:break-all;user-select:all}
+.qr-note{margin:0;color:var(--muted);font-size:16px}
+.qr-box .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.qr-box button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 18px;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){
   .hero svg path{stroke-dasharray:2400;stroke-dashoffset:2400;animation:draw 2.4s ease-out forwards}
   @keyframes draw{to{stroke-dashoffset:0}}
@@ -105,6 +122,7 @@ body.viewing{overflow:hidden}
 <body>
 <header class="hero">
   <svg id="contours" aria-hidden="true"></svg>
+  <button class="theme-btn" id="themeHome" type="button"></button>
   <div class="hero-inner">
     <h1>地理模型教室</h1>
     <p class="lede">國中、高中地理課堂用的互動模型與動畫。選一個主題，點開就能直接投影講解。</p>
@@ -123,13 +141,25 @@ body.viewing{overflow:hidden}
     <div class="ttl" id="vtitle"></div>
     <span class="hint"><kbd>Esc</kbd> 回首頁</span>
     <button id="info" type="button" aria-expanded="false" aria-controls="card">說明卡</button>
+    <button id="share" type="button" aria-expanded="false" aria-controls="qr">給學生</button>
+    <button class="theme-btn" id="themeBar" type="button"></button>
     <button id="fs" type="button">全螢幕</button>
   </div>
   <aside class="card" id="card" hidden></aside>
+  <div class="qr" id="qr" hidden>
+    <div class="qr-box" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+      <h4 id="qrTitle">用手機掃描，打開這個模型</h4>
+      <div class="qr-code" id="qrCode"></div>
+      <div class="qr-url" id="qrUrl"></div>
+      <p class="qr-note">學生的手機或平板打開後，就是同一個模型。</p>
+      <div class="row"><button id="qrCopy" type="button">複製連結</button><button id="qrClose" type="button">關閉</button></div>
+    </div>
+  </div>
   <iframe id="frame" title="模型內容" allow="fullscreen" allowfullscreen></iframe>
 </section>
 
 <!-- 主題與模型清單：新增模型時只要在這裡加一筆 -->
+<script src="vendor/qrcode.js"></script>
 <script id="registry" type="application/json">__REGISTRY__</script>
 <script id="payload" type="application/json">__PAYLOAD__</script>
 <script>
@@ -140,6 +170,24 @@ const SRC=JSON.parse(document.getElementById('payload').textContent);
 const $=id=>document.getElementById(id);
 const topicOf=id=>REG.topics.find(t=>t.id===id);
 let filter='all';
+/* 給學生的網址一律用正式網站，離線版投影時學生也能用手機打開 */
+const SITE='https://tomogeo.github.io/geo-models/';
+
+/* 深淺色：預設淺色，按鈕切換後記在這台電腦，模型一起切換 */
+function theme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
+function paintThemeBtns(){
+  const dark=theme()==='dark', label=dark?'改成淺色':'改成深色';
+  ['themeHome','themeBar'].forEach(id=>{ const b=$(id); b.textContent=label; b.setAttribute('aria-label',dark?'目前深色，按一下改成淺色':'目前淺色，按一下改成深色'); });
+}
+function toggleTheme(){
+  const t=theme()==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  try{ localStorage.setItem('geo-theme',t); }catch(_){}
+  paintThemeBtns();
+  if(current) loadFrame(current);   /* 模型重新載入，才會換成新的顏色 */
+}
+$('themeHome').onclick=toggleTheme; $('themeBar').onclick=toggleTheme;
+paintThemeBtns();
 
 /* 首頁等高線 */
 (function(){
@@ -189,23 +237,26 @@ function openModel(id){
   const t=topicOf(m.topic);
   $('vtitle').innerHTML=`<i style="--c:var(${t.color})"></i>${m.title}`;
   $('viewer').style.setProperty('--c',`var(${t.color})`);
-  const f=$('frame'); if(SRC) f.srcdoc=SRC[id]; else f.src='models/'+encodeURIComponent(id)+'.html';
-  renderCard(m);
+  loadFrame(id);
+  renderCard(m); closeQR();
   $('viewer').classList.add('on'); document.body.classList.add('viewing');
   document.title=m.title+'｜地理模型教室';
+}
+function loadFrame(id){
+  const f=$('frame'); if(SRC) f.srcdoc=SRC[id]; else f.src='models/'+encodeURIComponent(id)+'.html';
 }
 function closeModel(){
   current=null; $('viewer').classList.remove('on'); document.body.classList.remove('viewing');
   const f=$('frame'); if(SRC) f.srcdoc=''; else f.removeAttribute('src'); f.src='about:blank';
-  $('card').hidden=true; $('info').setAttribute('aria-expanded','false');
+  $('card').hidden=true; $('info').setAttribute('aria-expanded','false'); closeQR();
   document.title='地理模型教室';
-  if(document.fullscreenElement)try{document.exitFullscreen();}catch(_){}
+  if(fsEl())try{exitFS();}catch(_){}
 }
 $('frame').addEventListener('load',()=>{
   const f=$('frame'); if(!current)return;
   try{
     f.contentWindow.focus();
-    f.contentDocument.addEventListener('keydown',e=>{ if(e.key!=='Escape'||f.contentDocument.fullscreenElement||isTyping(e.target))return; setTimeout(()=>{ if(!e.defaultPrevented) goHome(); },0); });
+    f.contentDocument.addEventListener('keydown',e=>{ if(e.key!=='Escape'||f.contentDocument.fullscreenElement||isTyping(e.target))return; if(!$('qr').hidden){closeQR();return;} setTimeout(()=>{ if(!e.defaultPrevented) goHome(); },0); });
     /* F 全螢幕：在模型自己的按鍵處理之前接手，所有模型一致把整個播放畫面全螢幕 */
     f.contentWindow.addEventListener('keydown',e=>{ if(!isFKey(e)||isTyping(e.target))return; e.preventDefault(); e.stopImmediatePropagation(); $('fs').click(); },true);
   }catch(_){}
@@ -228,10 +279,40 @@ function renderCard(m){
     (m.keys?`<h4>快捷鍵</h4><p>${m.keys}</p>`:'')+
     (m.source?`<h4>資料來源與簡化說明</h4><p class="src">${esc(m.source)}</p>`:'');
 }
-$('info').onclick=()=>{const c=$('card'); c.hidden=!c.hidden; $('info').setAttribute('aria-expanded',String(!c.hidden)); if(c.hidden) try{$('frame').contentWindow.focus();}catch(_){} };
-$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():$('viewer').requestFullscreen();}catch(_){} setTimeout(()=>{try{$('frame').contentWindow.focus();}catch(_){}},200);};
-document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';});
-document.addEventListener('keydown',e=>{ if(current&&isFKey(e)&&!isTyping(e.target)){ e.preventDefault(); $('fs').click(); return; } if(e.key!=='Escape'||!current||document.fullscreenElement)return; if(!$('card').hidden){$('info').click();return;} goHome(); });
+$('info').onclick=()=>{const c=$('card'); c.hidden=!c.hidden; if(!c.hidden) closeQR(); $('info').setAttribute('aria-expanded',String(!c.hidden)); if(c.hidden) try{$('frame').contentWindow.focus();}catch(_){} };
+/* 全螢幕：iPhone 等不支援的裝置就不顯示按鈕 */
+function fsEl(){ return document.fullscreenElement||document.webkitFullscreenElement||null; }
+function exitFS(){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
+const FS_OK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+if(!FS_OK) $('fs').hidden=true;
+$('fs').onclick=()=>{ if(!FS_OK)return; try{ if(fsEl()) exitFS(); else { const v=$('viewer'); (v.requestFullscreen||v.webkitRequestFullscreen).call(v); } }catch(_){} setTimeout(()=>{try{$('frame').contentWindow.focus();}catch(_){}},200);};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{$('fs').textContent=fsEl()?'離開全螢幕':'全螢幕';}));
+
+/* 給學生：QR code 與連結，打開網站裡的同一個模型頁 */
+function openQR(){
+  if(!current)return;
+  const url=SITE+'#'+encodeURIComponent(current);
+  $('qrUrl').textContent=url.replace(/^https:\/\//,'');
+  try{ const q=qrcode(0,'M'); q.addData(url); q.make(); $('qrCode').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true}); }
+  catch(_){ $('qrCode').innerHTML=''; }
+  $('qrCopy').textContent='複製連結';
+  $('card').hidden=true; $('info').setAttribute('aria-expanded','false');
+  $('qr').hidden=false; $('share').setAttribute('aria-expanded','true'); $('qrClose').focus();
+}
+function closeQR(){
+  if($('qr').hidden)return;
+  $('qr').hidden=true; $('share').setAttribute('aria-expanded','false');
+  try{$('frame').contentWindow.focus();}catch(_){}
+}
+$('share').onclick=()=>$('qr').hidden?openQR():closeQR();
+$('qrClose').onclick=closeQR;
+$('qr').onclick=e=>{ if(e.target===$('qr')) closeQR(); };
+$('qrCopy').onclick=()=>{
+  const url=SITE+'#'+encodeURIComponent(current||'');
+  const done=()=>{$('qrCopy').textContent='已複製';};
+  try{ navigator.clipboard.writeText(url).then(done,()=>{}); }catch(_){}
+};
+document.addEventListener('keydown',e=>{ if(current&&isFKey(e)&&!isTyping(e.target)){ e.preventDefault(); $('fs').click(); return; } if(e.key!=='Escape'||!current||fsEl())return; if(!$('qr').hidden){closeQR();return;} if(!$('card').hidden){$('info').click();return;} goHome(); });
 function route(){ const id=decodeURIComponent(location.hash.slice(1)); id?openModel(id):closeModel(); }
 window.addEventListener('hashchange',route);
 

@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>/* 網站深淺色：預設淺色，跟著網站上方的切換按鈕 */(function(){var t=null;try{if(window.parent!==window)t=window.parent.document.documentElement.getAttribute("data-theme");}catch(e){}if(!t){try{t=localStorage.getItem("geo-theme");}catch(e){}}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();</script>
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; frame-src 'self' about:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -46,10 +47,10 @@ button,select,input{font:inherit;color:inherit}
 @media (min-width:1100px){
   .top{padding:12px 22px 4px}
   .layout{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);padding:8px 22px 10px}
-  .stagewrap{width:max(380px, calc((100vh - 204px) * 0.845))}
+  .stagewrap{width:max(380px, calc((100vh - 218px) * 0.845))}
   .stagebar{row-gap:6px}
   .stage{width:100%}
-  .panel{max-height:calc(100vh - 78px);overflow:auto}
+  .panel{max-height:calc(100vh - 84px);overflow:auto}
   .panel .cities{grid-template-columns:1fr 1fr!important;gap:4px 12px}
   .panel .cities li{grid-template-columns:2.1em 1fr 1fr;gap:4px}
   .panel .cities .tag{font-size:14px;padding:1px 3px;white-space:nowrap}
@@ -760,7 +761,7 @@ function resize() {
   const r = $('#stage').getBoundingClientRect(); W = r.width; H = r.height; DPR = Math.min(2.5, devicePixelRatio || 1);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
-new ResizeObserver(resize).observe($('#stage'));
+new ResizeObserver(() => { resize(); redraw = true; }).observe($('#stage'));
 resize();
 
 function twPath() { ctx.beginPath(); TW.forEach((p, k) => { const [x, y] = px(p[0], p[1]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); }
@@ -933,9 +934,16 @@ function updatePanel() {
 function setView() {}
 // ---- 主迴圈 ----
 let last = performance.now();
+// 省電：只有播放中、資料改變或老師在操作時才重畫，暫停時畫面停住不重畫
+let redraw = true;
+['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'input', 'change', 'click'].forEach(ev =>
+  document.addEventListener(ev, () => { redraw = true; }, { capture: true, passive: true }));
+window.addEventListener('resize', () => { redraw = true; });
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (!reduceMotion) spin += dt * 1.1;
+  const animating = S.playing && S.track;
+  if (!reduceMotion && animating) spin += dt * 1.1;
+  const need = redraw || animating || dirty || colorsDirty || seaDirty;
   if (S.playing && S.track) {
     S.t += dt / S.dur; if (S.t >= 1) { S.t = 1; setPlaying(false); }
     $('#slider').value = Math.round(S.t * 1000); dirty = true;
@@ -944,7 +952,7 @@ function frame(now) {
     S.center = S.track ? posAt(S.track, S.t) : null;
     compute(S.center, S.opts, S.track); computeSpeed(S.center); dirty = false; colorsDirty = true; panelDirty = true; seaDirty = true;
   }
-  render2D();
+  if (need) { render2D(); redraw = false; }
   if (panelDirty && now - lastPanel > 150) { updatePanel(); lastPanel = now; panelDirty = false; }
   requestAnimationFrame(frame);
 }

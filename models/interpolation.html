@@ -2,6 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<script>/* 網站深淺色：預設淺色，跟著網站上方的切換按鈕 */(function(){var t=null;try{if(window.parent!==window)t=window.parent.document.documentElement.getAttribute("data-theme");}catch(e){}if(!t){try{t=localStorage.getItem("geo-theme");}catch(e){}}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();</script>
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; frame-src 'self' about:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -400,30 +401,30 @@ function draw(){
       if(S.step===1){ ctx.arc(s.x,s.y,4.6*px,0,Math.PI*2); ctx.fillStyle=classColor(classIndex(s.v)); ctx.fill(); ctx.strokeStyle='#2a2a2a'; ctx.lineWidth=px*.9; ctx.stroke(); }
       else { ctx.arc(s.x,s.y,3.2*px,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle='#111'; ctx.lineWidth=px*1.4; ctx.stroke(); }
     });
-    if(S.showVal){ ctx.font=`500 ${10.5*px}px "Noto Sans TC",sans-serif`; ctx.textAlign='left'; ctx.textBaseline='middle';
+    if(S.showVal){ ctx.font=`500 ${13*px}px "Noto Sans TC",sans-serif`; ctx.textAlign='left'; ctx.textBaseline='middle';
       S.stations.forEach(s=>{const t=fmt(s.v); ctx.lineWidth=px*3; ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.strokeText(t,s.x+5*px,s.y); ctx.fillStyle='#111'; ctx.fillText(t,s.x+5*px,s.y);}); }
   } else {
     if(S.ch.revealed&&S.ch.view!=='mine'){ DATA.rain.forEach(a=>{ctx.beginPath();ctx.arc(a[0],a[1],2.4*px,0,Math.PI*2);ctx.fillStyle='rgba(30,30,30,.55)';ctx.fill();}); }
     S.ch.pts.forEach((s,i)=>{ ctx.beginPath(); ctx.arc(s.x,s.y,7*px,0,Math.PI*2); ctx.fillStyle='#8f6fb0'; ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=px*2; ctx.stroke();
       ctx.fillStyle='#fff'; ctx.font=`700 ${9.5*px}px "Noto Sans TC",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(i+1,s.x,s.y+.3*px);
-      const t=Math.round(s.v)+' mm'; ctx.font=`500 ${11*px}px "Noto Sans TC",sans-serif`; ctx.textAlign='left';
+      const t=Math.round(s.v)+' mm'; ctx.font=`500 ${13*px}px "Noto Sans TC",sans-serif`; ctx.textAlign='left';
       ctx.lineWidth=px*3.5; ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.strokeText(t,s.x+9*px,s.y); ctx.fillStyle='#111'; ctx.fillText(t,s.x+9*px,s.y); });
   }
 
   // 圖框資訊
   const bx=FW-4, by=4; const lines=S.mode==='challenge'?['挑戰模式','降水量','7/6～7/8']:V.box;
-  ctx.font=`${11*px}px "Noto Sans TC",sans-serif`; const bw=Math.max(...lines.map(t=>ctx.measureText(t).width))+10*px, bh=lines.length*14*px+8*px;
+  ctx.font=`${14*px}px "Noto Sans TC",sans-serif`; const bw=Math.max(...lines.map(t=>ctx.measureText(t).width))+12*px, bh=lines.length*18*px+8*px;
   ctx.fillStyle='rgba(255,255,255,.95)'; ctx.fillRect(bx-bw,by,bw,bh); ctx.strokeStyle='#555'; ctx.lineWidth=px*.8; ctx.strokeRect(bx-bw,by,bw,bh);
-  ctx.fillStyle='#333'; ctx.textAlign='left'; ctx.textBaseline='top'; lines.forEach((t,i)=>ctx.fillText(t,bx-bw+5*px,by+5*px+i*14*px));
+  ctx.fillStyle='#333'; ctx.textAlign='left'; ctx.textBaseline='top'; lines.forEach((t,i)=>ctx.fillText(t,bx-bw+6*px,by+5*px+i*18*px));
   // 比例尺
-  const u2=2/KM, sx=FW-10-u2-26*px, sy=FH-12;
-  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.fillRect(sx-6*px,sy-18*px,u2+40*px,24*px);
+  const u2=2/KM, sx=FW-10-u2-32*px, sy=FH-12;
+  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.fillRect(sx-8*px,sy-22*px,u2+48*px,28*px);
   ctx.fillStyle='#222'; ctx.fillRect(sx,sy-3*px,u2/2,4*px); ctx.strokeStyle='#222'; ctx.lineWidth=px; ctx.strokeRect(sx,sy-3*px,u2,4*px);
-  ctx.font=`${10*px}px "Noto Sans TC",sans-serif`; ctx.textBaseline='bottom'; ctx.textAlign='center';
+  ctx.font=`${13*px}px "Noto Sans TC",sans-serif`; ctx.textBaseline='bottom'; ctx.textAlign='center';
   [[0,'0'],[u2/2,'1'],[u2,'2']].forEach(([o,t])=>ctx.fillText(t,sx+o,sy-4*px)); ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('公里',sx+u2+4*px,sy-1*px);
   // 指北
-  const nx=FW-16, ny=bh+24*px+by; ctx.beginPath(); ctx.moveTo(nx,ny-10*px); ctx.lineTo(nx+5*px,ny+6*px); ctx.lineTo(nx,ny+2*px); ctx.lineTo(nx-5*px,ny+6*px); ctx.closePath(); ctx.fillStyle='#222'; ctx.fill();
-  ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.font=`500 ${10*px}px sans-serif`; ctx.fillText('N',nx,ny-11*px);
+  const nx=FW-16, ny=bh+28*px+by; ctx.beginPath(); ctx.moveTo(nx,ny-10*px); ctx.lineTo(nx+5*px,ny+6*px); ctx.lineTo(nx,ny+2*px); ctx.lineTo(nx-5*px,ny+6*px); ctx.closePath(); ctx.fillStyle='#222'; ctx.fill();
+  ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.font=`500 ${13*px}px sans-serif`; ctx.fillText('N',nx,ny-11*px);
 }
 
 /* ---------- 互動 ---------- */
