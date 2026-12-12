@@ -47,10 +47,10 @@ button{cursor:pointer}
 .seg button{border:0;background:transparent;padding:6px 14px;border-radius:7px;font-size:15px;color:var(--ink2);white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--paper);font-weight:500}
 
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;padding:0 clamp(16px,3vw,32px) 24px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;padding:0 clamp(16px,3vw,32px) 10px;align-items:start}
 @media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
 /* 投影（寬螢幕）：說明欄太長時只在欄內上下拉，整頁不超出畫面 */
-@media (min-width:961px){.panel{max-height:calc(100vh - 130px);overflow:auto}}
+@media (min-width:961px){.panel{max-height:calc(100vh - 186px);overflow:auto}}
 .mapcol{min-width:0}
 .mapbox{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;
   display:flex;justify-content:center;overflow:hidden}
@@ -127,6 +127,15 @@ table.w tr.best td{color:var(--river);font-weight:700}
 .choice button{flex:1;font-size:22px;font-weight:700;padding:8px 0;border-radius:10px;border:2px solid var(--line);background:var(--paper)}
 .choice button:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 底部步驟列（全站統一：左上一步、中間目前步驟、右下一步） */
+.foot{display:flex;align-items:center;gap:12px;padding:0 clamp(16px,3vw,32px) 12px}
+.foot[hidden]{display:none}
+.foot .btn{min-width:7em}
+.foot .btn:disabled{opacity:.4;cursor:default}
+.foot .fmid{flex:1;text-align:center;font-size:16px;font-weight:500}
+.foot .fhint{font-size:14px;color:var(--ink2,var(--muted))}
+@media (max-width:640px){.foot .fhint{display:none}.foot .btn{min-width:5em}}
 </style>
 </head>
 <body>
@@ -143,8 +152,8 @@ table.w tr.best td{color:var(--river);font-weight:700}
     <button data-r="hi" aria-pressed="false">高解析度</button>
   </div>
   <div class="seg" id="modeSeg" aria-label="選擇模式">
-    <button data-m="explain" aria-pressed="true">講解步驟</button>
-    <button data-m="challenge" aria-pressed="false">挑戰模式</button>
+    <button data-m="explain" aria-pressed="true">講解</button>
+    <button data-m="challenge" aria-pressed="false">挑戰</button>
   </div>
   </div>
 </header>
@@ -167,6 +176,13 @@ table.w tr.best td{color:var(--river);font-weight:700}
   </div>
   <aside class="panel" id="panel"></aside>
 </main>
+<nav class="foot" id="foot" aria-label="切換步驟">
+  <button class="btn ghost" id="fPrev" type="button">上一步</button>
+  <div class="fmid" id="fMid"></div>
+  <span class="fhint">← → 切換步驟</span>
+  <button class="btn" id="fNext" type="button">下一步</button>
+</nav>
+
 
 <script>
 /* ===================== 資料 ===================== */
@@ -248,7 +264,7 @@ const tip=document.getElementById('tip');
 let cell=8,dpr=1,W0=C,H0=R;
 function smallView(){return S.mode==='explain'&&(S.step===2||S.step===3)&&S.view==='small';}
 function resize(){
-  const w=box.clientWidth-20, maxH=Math.max(320,Math.min(window.innerHeight*0.78,window.innerHeight-190));
+  const w=box.clientWidth-20, maxH=Math.max(320,Math.min(window.innerHeight*0.78,window.innerHeight-246));
   if(smallView()){const s=Math.min(w,maxH,560);cell=s/SN;W0=SN;H0=SN;}
   else{cell=Math.min(w/C,maxH/R);W0=C;H0=R;}
   dpr=window.devicePixelRatio||1;
@@ -625,6 +641,16 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(box);
 syncOpts();renderPanel();resize();
+
+/* ---------- 底部步驟列 ---------- */
+(function(){
+  const foot=document.getElementById('foot'),prev=document.getElementById('fPrev'),next=document.getElementById('fNext'),mid=document.getElementById('fMid'),N=STEPS.length;
+  function sync(){foot.hidden=S.mode!=='explain';prev.disabled=S.step<=1;next.disabled=S.step>=N;mid.textContent=`第 ${S.step}／${N} 步　${STEPS[S.step-1]}`;}
+  prev.onclick=()=>{if(S.step>1)goStep(S.step-1);};
+  next.onclick=()=>{if(S.step<N)goStep(S.step+1);};
+  const rp=renderPanel;renderPanel=function(){const r=rp.apply(this,arguments);sync();return r;};
+  sync();
+})();
 </script>
 
 </body>

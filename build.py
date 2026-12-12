@@ -97,7 +97,9 @@ for m in reg['models']:
     key_code = ''.join(src[k:k + 1500] for k in [x.start() for x in re.finditer(r"addEventListener\(['\"]keydown", src)])
     if 'ArrowRight' in key_code and not re.search(r'''['"][rR]['"]''', key_code):
         notes.append(f'{i}：有上一步／下一步，但按 R 不會重來')
-    small = len(SMALL_FONT.findall(src))
+    # 只算網頁文字；SVG 圖裡的字（有 fill:）會跟著圖縮放，不算
+    small = sum(len(SMALL_FONT.findall(body)) for sel, body in re.findall(r'([^{}]*)\{([^{}]*)\}', src)
+                if 'fill:' not in body and not sel.strip().startswith('svg'))
     if small >= 8:
         notes.append(f'{i}：有 {small} 處字級小於 14px，投影時可能看不清楚')
 if notes:

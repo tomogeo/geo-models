@@ -40,8 +40,13 @@ h1{font-size:26px;line-height:1.25;font-weight:700}
 .seg button+button{border-left:1.5px solid var(--brand)}
 .time{font-size:12px;color:var(--muted);margin-left:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-.stepcard{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:start}
-.stepno{font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.08em}
+.stepcard{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;align-items:start}
+.stepfoot{display:flex;align-items:center;gap:12px;margin-top:10px}
+.stepfoot .dots{flex:1}
+.stepfoot .btn{min-width:7em;padding:8px 16px}
+.stepfoot .hint{font-size:14px;color:var(--muted)}
+@media (max-width:640px){.stepfoot .hint{display:none}.stepfoot .btn{min-width:5em}}
+.stepno{font-size:14px;font-weight:700;color:var(--brand);letter-spacing:.08em}
 .stepcard h2{font-size:21px;line-height:1.3}
 .stext{margin-top:6px;max-width:78ch}
 .stext p+p{margin-top:6px}
@@ -61,7 +66,7 @@ h1{font-size:26px;line-height:1.25;font-weight:700}
 .pn header{display:flex;align-items:center;gap:8px}
 .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--brand-fg);font-weight:700}
 .pn h3{font-size:17px}
-.pdesc{font-size:13px;color:var(--muted);margin:4px 0 6px;min-height:2.9em}
+.pdesc{font-size:14px;color:var(--muted);margin:4px 0 6px;min-height:2.9em}
 svg.bars{width:100%;height:auto;display:block}
 svg.bars .grid{stroke:var(--line);stroke-width:.6}
 svg.bars .ax,svg.bars .nm,svg.bars .un{fill:var(--muted);font-size:12px;font-family:var(--font)}
@@ -80,13 +85,13 @@ svg.map{width:100%;height:auto;display:block;max-height:560px}
 .hit{fill:transparent;pointer-events:all;cursor:pointer}
 .ov{stroke:var(--hl);stroke-width:2.4;pointer-events:none}
 .hsu{stroke:var(--hl);stroke-width:1.8;stroke-dasharray:4 2.5;pointer-events:none}
-.leg{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:13px}
+.leg{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:14px}
 .leg li{display:grid;grid-template-columns:18px auto 1fr auto;gap:8px;align-items:center}
 .leg i{display:block;width:18px;height:14px;border:1px solid var(--mapline)}
 .leg .ct{color:var(--muted);font-variant-numeric:tabular-nums}
 .leg .rg{font-variant-numeric:tabular-nums}
 .leg .gno{font-weight:700;min-width:3em}
-.none{color:var(--muted);font-size:13px;margin-top:8px}
+.none{color:var(--muted);font-size:14px;margin-top:8px}
 .banner{margin-top:14px;background:var(--brand);color:var(--brand-fg);border-radius:10px;padding:12px 16px;font-size:19px;font-weight:700;text-wrap:balance}
 .cmp{margin-top:10px;font-size:15px;min-height:1.6em}
 .cmp b{font-weight:700}
@@ -114,10 +119,10 @@ th{background:var(--soft);font-weight:700;white-space:nowrap}
 td.n,th.n{text-align:center;font-variant-numeric:tabular-nums}
 td input{width:5.2em;border:1.5px solid var(--brand);border-radius:6px;background:var(--card);padding:1px 6px;font-variant-numeric:tabular-nums}
 td .sw{display:inline-block;width:14px;height:14px;border:1px solid var(--mapline);vertical-align:-2px;margin-right:6px}
-td.names{font-size:13px;color:var(--muted)}
+td.names{font-size:14px;color:var(--muted)}
 .warn{color:var(--warn);font-weight:700}
 .okc{color:var(--ok);font-weight:700}
-.hint{font-size:13px;color:var(--muted)}
+.hint{font-size:15px;color:var(--muted)}
 .hint li{margin:2px 0}
 ul.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 ul.tasks li{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;padding:8px;border:1.5px solid var(--line);border-radius:8px}
@@ -139,7 +144,7 @@ li.done .chk{background:var(--ok);border-color:var(--ok);color:var(--card)}
 #tip{position:fixed;z-index:20;pointer-events:none;background:var(--hl);color:var(--bg);padding:5px 10px;border-radius:8px;font-size:13px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none;max-width:240px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--hl);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;display:none;z-index:30}
 .fallback{width:100%;margin-top:8px}
-.foot{margin-top:18px;font-size:12px;color:var(--muted)}
+.foot{margin-top:18px;font-size:14px;color:var(--muted)}
 @media (max-width:1000px){.panels{grid-template-columns:1fr}.lab,.guess{grid-template-columns:1fr}.stepcard{grid-template-columns:1fr}.nav{flex-direction:row;align-items:center;flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.pn{transition:none}}
 /* 投影（寬螢幕）講解模式：整頁一次看完，三張地圖自動縮放填滿剩下的高度；圖例放在地圖左側 */
@@ -156,7 +161,7 @@ li.done .chk{background:var(--ok);border-color:var(--ok);color:var(--card)}
   body:has(.panels) .stext p+p{margin-top:2px}
   body:has(.panels) .panels{flex:1;min-height:0;margin-top:10px}
   body:has(.panels) .banner{margin-top:8px;padding:6px 16px;font-size:18px}
-  body:has(.panels) .foot{margin-top:6px;font-size:13px}
+  body:has(.panels) .foot{margin-top:6px;font-size:14px}
   .panels .pn{display:grid;min-height:0;padding:10px 12px;
     grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
     grid-template-rows:auto auto auto auto minmax(0,1fr);
@@ -286,9 +291,7 @@ function stepInfo(ds){
 function teachHTML(){
   const ds=S.ds,I=DS[ds],steps=stepInfo(ds),st=steps[S.step];
   const focus=[null,'q','e','c',null][S.step];
-  let h=`<section class="card stepcard"><div><div class="stepno">步驟 ${S.step+1} ／ ${steps.length}</div><h2>${st.t}</h2><div class="stext">${st.h}</div></div>
-   <div class="nav"><button class="btn pri" data-act="step" data-arg="1" ${S.step===steps.length-1?'disabled':''}>下一步 ›</button><button class="btn" data-act="step" data-arg="-1" ${S.step===0?'disabled':''}>‹ 上一步</button>
-   <div class="dots">${steps.map((_,i)=>`<button data-act="goto" data-arg="${i}" aria-label="第${i+1}步" ${i===S.step?'aria-current="step"':''}></button>`).join('')}</div></div></section>`;
+  let h=`<section class="card stepcard"><div><div class="stepno">步驟 ${S.step+1} ／ ${steps.length}</div><h2>${st.t}</h2><div class="stext">${st.h}</div></div></section>`;
   h+='<div class="panels">';
   PANELS.forEach(p=>{
     const colored=S.step>=({q:1,e:2,c:3})[p.id];
@@ -300,6 +303,9 @@ function teachHTML(){
       ${colored?legendHTML(ds,cuts,p.id==='c'?I.customNames:null):'<p class="none">還沒分組，所有縣市同色。</p>'}</section>`;});
   h+='</div>';
   if(st.banner)h+='<div class="banner">同樣的資料，分級方式不同，地圖就不一樣。</div>';
+  h+=`<nav class="stepfoot" aria-label="切換步驟"><button class="btn" data-act="step" data-arg="-1" ${S.step===0?'disabled':''}>上一步</button>
+   <div class="dots">${steps.map((_,i)=>`<button data-act="goto" data-arg="${i}" aria-label="第${i+1}步" ${i===S.step?'aria-current="step"':''}></button>`).join('')}</div>
+   <span class="hint">← → 切換步驟</span><button class="btn pri" data-act="step" data-arg="1" ${S.step===steps.length-1?'disabled':''}>下一步</button></nav>`;
   return h;
 }
 function cmpHTML(){
@@ -426,8 +432,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function render(){
   $('#subline').textContent=DS[S.ds].sub+'　同樣的資料，用不同的分級方式呈現。';
   $('#ctl').innerHTML=`<div class="seg" role="group" aria-label="選擇資料">${['old','imm'].map(d=>`<button data-act="ds" data-arg="${d}" aria-pressed="${S.ds===d}">${DS[d].label}</button>`).join('')}</div>
-   <div class="seg" role="group" aria-label="選擇模式">${[['teach','講解'],['lab','上機'],['chal','挑戰']].map(([k,n])=>`<button data-act="mode" data-arg="${k}" aria-pressed="${S.mode===k}">${n}</button>`).join('')}</div>
-   <span class="time">${S.mode==='teach'?'講解約 5 分鐘':S.mode==='lab'?'上機約 10 分鐘':'選做'}</span>`;
+   <div class="seg" role="group" aria-label="選擇模式">${[['teach','講解'],['lab','練習'],['chal','挑戰']].map(([k,n])=>`<button data-act="mode" data-arg="${k}" aria-pressed="${S.mode===k}">${n}</button>`).join('')}</div>
+   <span class="time">${S.mode==='teach'?'講解約 5 分鐘':S.mode==='lab'?'練習約 10 分鐘':'選做'}</span>`;
   $('#view').innerHTML=S.mode==='teach'?teachHTML():S.mode==='lab'?workspace(labSide()):chalHTML();
   $('#foot').textContent=DS[S.ds].src+'　縣市界：taiwan-atlas。分界以「≤ 上限」歸組，資料取到小數第 2 位。';
   if(S.mode==='teach'&&S.step===4)cmpHTML();

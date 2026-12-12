@@ -201,6 +201,12 @@ ol.qs{margin:0;padding-left:1.3em;display:grid;gap:6px}
   .foot .dots .t{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.topr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.src{position:relative}
+.src summary{cursor:pointer;list-style:none;border:1.5px solid var(--line);border-radius:999px;padding:5px 14px;font-size:15px;color:var(--muted);background:var(--panel)}
+.src summary::-webkit-details-marker{display:none}
+.src[open] summary{color:var(--ink);border-color:var(--ink)}
+.srcbox{position:absolute;right:0;top:calc(100% + 8px);width:min(560px,90vw);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.7;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
@@ -210,10 +216,13 @@ ol.qs{margin:0;padding-left:1.3em;display:grid;gap:6px}
       <h1>都市內部空間結構</h1>
       <span class="sub">同心圓、扇形、多核心｜地價與土地利用</span>
     </div>
+    <div class="topr">
+    <details class="src"><summary>資料來源</summary><div class="srcbox">地租曲線、模式圖、侵入與承繼、都市問題的圖與數值皆為教學示意；分區名稱用一般高中教材說法，尚待對照龍騰課本。芝加哥社區界取自 click_that_hood、密西根湖取自 Natural Earth；臺北、高雄行政界取自 taiwan-atlas；胡志明市沿用中地理論模型的行政界與水域；各地點座標查自維基百科，同心圓大小為示意。</div></details>
     <div class="modes" role="group" aria-label="模式">
       <button type="button" id="mLearn" aria-pressed="true">講解</button>
-      <button type="button" id="mSolo" aria-pressed="false">個人挑戰</button>
+      <button type="button" id="mSolo" aria-pressed="false">挑戰</button>
       <button type="button" id="mTeam" aria-pressed="false">分組對戰</button>
+    </div>
     </div>
   </header>
   <main class="stage">
@@ -967,7 +976,7 @@ function drawSolo(){
   [drawG1,drawG2,drawG3][SOLO.lv]();
 }
 function soloSide(inner){
-  side(`<div class="eyebrow">個人挑戰</div><div class="levels">${LV.map((n,i)=>`<button type="button" data-lv="${i}" aria-current="${i===SOLO.lv}" class="${SOLO.done[i]?'done':''}">第 ${i+1} 關 ${n}</button>`).join('')}</div>${inner}`);
+  side(`<div class="eyebrow">挑戰</div><div class="levels">${LV.map((n,i)=>`<button type="button" data-lv="${i}" aria-current="${i===SOLO.lv}" class="${SOLO.done[i]?'done':''}">第 ${i+1} 關 ${n}</button>`).join('')}</div>${inner}`);
   $('side').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{SOLO.lv=+b.dataset.lv;drawSolo();});
 }
 
@@ -1087,6 +1096,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'&&st.step<STEPS.length-1){st.step++;render();}
   else if(e.key==='ArrowLeft'&&st.step>0){st.step--;render();}
   else if(/^[1-5]$/.test(e.key)){st.step=+e.key-1;render();}
+  else if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){st.step=0;render();}
 });
 let rsz; addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{
   if(st.mode==='learn'&&st.step===0)drawL1();
