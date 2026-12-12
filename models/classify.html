@@ -239,7 +239,7 @@ const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 /* ---------- 繪圖元件 ---------- */
 function barsSVG(ds,cuts,colored,hs){
   const s=sortedNames(ds),g=groupsOf(ds,cuts),k=cuts.length+1,col=colsFor(k),I=DS[ds];
-  const W=372,H=200,ml=30,mr=4,mt=16,mb=50,bw=(W-ml-mr)/s.length,y=v=>mt+(H-mt-mb)*(1-v/I.ymax);
+  const W=372,H=204,ml=30,mr=4,mt=22,mb=50,bw=(W-ml-mr)/s.length,y=v=>mt+(H-mt-mb)*(1-v/I.ymax);
   let h=`<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="${DS[ds].label}由小到大排序長條圖"><text class="un" x="2" y="11">(%)</text>`;
   for(let t=0;t<=I.ymax;t+=I.tick)h+=`<line class="grid" x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${ml-4}" y="${y(t)+4}" text-anchor="end">${t}</text>`;
   s.forEach((n,i)=>{const v=val(ds,n),x=ml+i*bw+1,fill=colored?col[g[n]]:'var(--gray)';
